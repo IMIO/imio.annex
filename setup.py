@@ -20,7 +20,7 @@ long_description = (
 
 setup(
     name="imio.annex",
-    version="2.30.1.dev0",
+    version="3.0.0.dev0",
     description="An add-on for Plone",
     long_description=long_description,
     # Get more from https://pypi.python.org/pypi?%3Aaction=list_classifiers
@@ -54,7 +54,6 @@ setup(
         "imio.prettylink>1.24",
         "plone.api",
         "plone.app.lockingbehavior",
-        "PyPDF2",
         "setuptools",
     ],
     extras_require={
