@@ -17,92 +17,118 @@ import cgi
 
 class ContainedAnnexesVocabulary(object):
     """Vocabulary listing the annexes contained in the context, terms may be
-       disabled by overriding _check_disable_term."""
+    disabled by overriding _check_disable_term."""
 
     implements(IVocabularyFactory)
 
     def __call__(
-            self,
-            context,
-            portal_type='annex',
-            token_value='id',
-            include_portal_type=False,
-            include_parent_title=False,
-            filters={},
-            title_kwargs={},
-            **kwargs):
+        self,
+        context,
+        portal_type="annex",
+        token_value="id",
+        include_portal_type=False,
+        include_parent_title=False,
+        filters={},
+        title_kwargs={},
+        **kwargs
+    ):
         """When p_include_parent_title, p_title_kwargs are passed to the context
-           Title method, so it is possible to manage Title parameters depending
-           on context type, p_kwargs are passed to _prepare_annex_infos."""
+        Title method, so it is possible to manage Title parameters depending
+        on context type, p_kwargs are passed to _prepare_annex_infos."""
         portal = api.portal.get()
         portal_url = portal.absolute_url()
         terms = []
         i = 1
-        sort_on = 'getObjPositionInParent' if \
-            get_sort_categorized_tab() is False else None
+        sort_on = (
+            "getObjPositionInParent" if get_sort_categorized_tab() is False else None
+        )
         annex_infos = self._prepare_annex_infos(
             context,
             get_categorized_elements(
-                context, portal_type=portal_type, sort_on=sort_on, filters=filters),
-            **kwargs)
+                context, portal_type=portal_type, sort_on=sort_on, filters=filters
+            ),
+            **kwargs
+        )
         if annex_infos:
             categories_vocab = get_vocab(
                 context,
-                'collective.iconifiedcategory.categories',
-                use_category_uid_as_token=True)
+                "collective.iconifiedcategory.categories",
+                use_category_uid_as_token=True,
+            )
             # element title and annex title (with arrow) are rendered in
             # separate tags so it is possible to style it separately
-            parent_title = arrow = u''
+            parent_title = arrow = ""
             if include_parent_title:
-                parent_title = u'<span class="contained_annex_parent_title">{0}</span><br>'.format(
-                    cgi.escape(safe_unicode(context.Title(**title_kwargs)), True))
-                arrow = u'<span class="titleVisualPadding">➔ </span>'
+                parent_title = (
+                    '<span class="contained_annex_parent_title">{0}</span><br>'.format(
+                        cgi.escape(safe_unicode(context.Title(**title_kwargs)), True)
+                    )
+                )
+                arrow = '<span class="titleVisualPadding">➔ </span>'
 
             for annex_info in annex_infos:
                 # term title is annex icon, number and title
-                term_title = u'<img src="{0}/{1}" title="{2}" ' \
-                    u'width="16px" height="16px"> {3}{4}. {5}'.format(
+                term_title = (
+                    '<img src="{0}/{1}" title="{2}" '
+                    'width="16px" height="16px"> {3}{4}. {5}'.format(
                         portal_url,
-                        annex_info['icon_url'],
-                        cgi.escape(safe_unicode(annex_info['category_title']), True),
-                        self._portal_type_title(context, annex_info)
-                        if include_portal_type else '',
+                        annex_info["icon_url"],
+                        cgi.escape(safe_unicode(annex_info["category_title"]), True),
+                        (
+                            self._portal_type_title(context, annex_info)
+                            if include_portal_type
+                            else ""
+                        ),
                         str(i),
-                        cgi.escape(safe_unicode(annex_info['title']), True))
+                        cgi.escape(safe_unicode(annex_info["title"]), True),
+                    )
+                )
                 i += 1
-                if annex_info['warn_filesize']:
-                    term_title += u' ({0})'.format(render_filesize(annex_info['filesize']))
-                term = SimpleTerm(annex_info[token_value], annex_info[token_value], term_title)
-                term.description = cgi.escape(safe_unicode(annex_info['description']), True).replace('\n', '<br>')
+                if annex_info["warn_filesize"]:
+                    term_title += " ({0})".format(
+                        render_filesize(annex_info["filesize"])
+                    )
+                term = SimpleTerm(
+                    annex_info[token_value], annex_info[token_value], term_title
+                )
+                term.description = cgi.escape(
+                    safe_unicode(annex_info["description"]), True
+                ).replace("\n", "<br>")
                 # check if need to disable term, this may complete term.title
                 self._check_disable_term(context, annex_info, categories_vocab, term)
                 # wrap annex part (including what _check_disable_term added)
-                term.title = u'{0}<span class="contained_annex_title">{1}{2}</span>'.format(
-                    parent_title, arrow, term.title)
+                term.title = (
+                    '{0}<span class="contained_annex_title">{1}{2}</span>'.format(
+                        parent_title, arrow, term.title
+                    )
+                )
                 terms.append(term)
         return SimpleVocabulary(terms)
 
     def _prepare_annex_infos(self, context, annex_infos, **kwargs):
         """Hook, filter and/or order the listed annexes,
-           p_kwargs are the extra parameters received by __call__."""
+        p_kwargs are the extra parameters received by __call__."""
         return annex_infos
 
     def _portal_type_title(self, context, annex_info):
         """Translated portal_type title prefixing the term title."""
-        return u'%s - ' % translate(
-            api.portal.get().portal_types[annex_info['portal_type']].title,
+        return "%s - " % translate(
+            api.portal.get().portal_types[annex_info["portal_type"]].title,
             domain="imio.annex",
-            context=context.REQUEST)
+            context=context.REQUEST,
+        )
 
     def _check_disable_term(self, context, annex_info, categories_vocab, term):
         """By default, disable if not downloadable (only previewable)."""
         term.disabled = False
-        if annex_info['show_preview'] == 2 and \
-           not context.get(annex_info['id']).show_download():
+        if (
+            annex_info["show_preview"] == 2
+            and not context.get(annex_info["id"]).show_download()
+        ):
             term.disabled = True
-            term.title += translate(' [only previewable]',
-                                    domain='imio.annex',
-                                    context=context.REQUEST)
+            term.title += translate(
+                " [only previewable]", domain="imio.annex", context=context.REQUEST
+            )
 
 
 ContainedAnnexesVocabularyFactory = ContainedAnnexesVocabulary()
@@ -110,17 +136,17 @@ ContainedAnnexesVocabularyFactory = ContainedAnnexesVocabulary()
 
 class ExportPDFElementsVocabulary(ContainedAnnexesVocabulary):
     """Annexes that may be exported as a single PDF,
-       every non PDF annex is disabled."""
+    every non PDF annex is disabled."""
 
     def _check_disable_term(self, context, annex_info, categories_vocab, term):
         super(ExportPDFElementsVocabulary, self)._check_disable_term(
-            context, annex_info, categories_vocab, term)
-        if term.disabled is False and \
-           annex_info['contentType'] != 'application/pdf':
+            context, annex_info, categories_vocab, term
+        )
+        if term.disabled is False and annex_info["contentType"] != "application/pdf":
             term.disabled = True
-            term.title += translate(' [PDF required]',
-                                    domain='imio.annex',
-                                    context=context.REQUEST)
+            term.title += translate(
+                " [PDF required]", domain="imio.annex", context=context.REQUEST
+            )
 
 
 ExportPDFElementsVocabularyFactory = ExportPDFElementsVocabulary()
