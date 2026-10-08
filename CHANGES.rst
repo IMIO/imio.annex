@@ -2,10 +2,11 @@ Changelog
 =========
 
 
-2.30.1 (unreleased)
--------------------
+3.0.0 (unreleased)
+------------------
 
-- Nothing changed yet.
+- Added unit and robot tests, Python 3 compatibility (Plone 6.2 migration in progress).
+  [chris-adam]
 
 
 2.30.0 (2026-12-04)
