@@ -2,9 +2,11 @@ Changelog
 =========
 
 
-2.29.1 (unreleased)
--------------------
+3.0.0 (unreleased)
+------------------
 
+- Added unit and robot tests, Python 3 compatibility (Plone 6.2 migration in progress).
+  [chris-adam]
 - Monkeypatched `Products.CMFCore.WorkflowTool.WorkflowTool._reindexWorkflowVariables`
   to do nothing for an element without workflow (annexes, `File`, `Image`, ...),
   when an element is added, it was doing a complete reindex (every indexes and
