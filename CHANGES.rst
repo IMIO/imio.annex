@@ -14,6 +14,9 @@ Changelog
   metadata) right before the complete index of the element so every element
   without workflow was catalogued 2 times when added.
   [gbastien]
+- Fixed the patch of the conversion queue for collective.documentviewer 6:
+  it patches `async_utils.CeleryJobRunner`, because documentviewer 6 has no `async` module.
+  [duchenean]
 
 
 2.29.0 (2026-11-26)
