@@ -6,7 +6,7 @@ from io import BytesIO
 from plone import api
 from PyPDF2 import PdfFileReader
 from PyPDF2 import PdfFileWriter
-from PyPDF2.utils import PdfReadError
+from PyPDF2.errors import PdfReadError
 from zope.annotation import IAnnotations
 
 
