@@ -15,7 +15,7 @@ from plone.rfc822.interfaces import IPrimaryFieldInfo
 from Products.CMFPlone.utils import safe_unicode
 from PyPDF2 import PdfFileReader
 from PyPDF2 import PdfFileWriter
-from PyPDF2.utils import PdfReadError
+from PyPDF2.errors import PdfReadError
 from z3c.form import button
 from z3c.form import form as z3c_form
 from z3c.form.browser.radio import RadioFieldWidget
