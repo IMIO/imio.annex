@@ -30,11 +30,13 @@ def jobrunner_queue_it(self):
 
 
 def reindex_workflow_variables(self, ob):
-    """Do nothing for an element without workflow variables, so without workflow
-    (annexes, File, Image, ...).  When an element is added, it is called by
-    WorkflowTool.notifyCreated and was doing a complete reindex
-    (reindexObject(idxs=[]) reindexes every indexes and metadata) right before
-    the complete index done by CMFCatalogAware.handleContentishEvent."""
-    if not self.getCatalogVariablesFor(ob):
+    """Do nothing for an element without workflow (annexes, File, Image, ...).
+    When an element is added, it is called by WorkflowTool.notifyCreated and
+    was doing a complete reindex (reindexObject(idxs=[]) reindexes every
+    indexes and metadata) right before the complete index done by
+    CMFCatalogAware.handleContentishEvent.
+    getWorkflowsFor is used as getCatalogVariablesFor would compute workflow
+    variables that the original method computes again."""
+    if not self.getWorkflowsFor(ob):
         return
     return WorkflowTool._old__reindexWorkflowVariables(self, ob)
