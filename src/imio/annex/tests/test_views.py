@@ -8,7 +8,7 @@ from imio.annex.tests.base import BaseTestCase
 from imio.annex.utils import concatenate_pdf
 from plone import api
 from Products.statusmessages.interfaces import IStatusMessage
-from PyPDF2 import PdfFileReader
+from PyPDF2 import PdfReader
 
 import io
 import zipfile
@@ -30,7 +30,7 @@ class TestExportPDFForm(BaseTestCase):
 
     def _num_pages(self, res):
         res.seek(0)
-        return PdfFileReader(res, strict=False).getNumPages()
+        return len(PdfReader(res, strict=False).pages)
 
     def test_handleApply(self):
         """Selected annexes are exported as a single PDF."""
@@ -189,7 +189,7 @@ class TestExportPDFBatchActionForm(BaseTestCase):
 
     def _num_pages(self, res):
         res.seek(0)
-        return PdfFileReader(res, strict=False).getNumPages()
+        return len(PdfReader(res, strict=False).pages)
 
     def test_annexes_field(self):
         """Field "annexes" lists annexes of selected elements, non PDF annexes
@@ -245,7 +245,7 @@ class TestExportPDFBatchActionForm(BaseTestCase):
         """An unreadable PDF stops the export and its element is kept for the redirection."""
         form = self._form([self.folder.UID(), self.folder2.UID()])
         form._annex_content = (
-            lambda annex: "not a pdf" if annex == self.annex2 else annex.file.data
+            lambda annex: b"not a pdf" if annex == self.annex2 else annex.file.data
         )
         self.assertIsNone(form._apply())
         self.assertEqual(
@@ -452,7 +452,7 @@ class TestDownloadElementsAnnexesBatchActionForm(BaseTestCase):
             form._safe_zip_name('A/B\\C:D*E?F"G<H>I|J'), "A-B-C-D-E-F-G-H-I-J"
         )
         self.assertEqual(form._safe_zip_name(" A \t\n B. "), "A B")
-        self.assertEqual(form._safe_zip_name("\xc3\xa9t\xc3\xa9"), "\xe9t\xe9")
+        self.assertEqual(form._safe_zip_name(b"\xc3\xa9t\xc3\xa9"), "été")
         self.assertEqual(len(form._safe_zip_name("x" * 200)), form.MAX_ZIP_NAME_LENGTH)
 
     def test__update_nothing_to_download(self):

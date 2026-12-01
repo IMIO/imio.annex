@@ -13,11 +13,11 @@ import unittest
 
 class BaseTestCase(unittest.TestCase):
 
-    layer = testing.IMIO_ANNEX_FUNCTIONAL_TESTING
+    layer = testing.IMIO_ANNEX_CATEGORIES_FUNCTIONAL_TESTING
 
     def _named_file(self, filename):
-        f = open(os.path.join(os.path.dirname(__file__), filename), "r")
-        return namedfile.NamedBlobFile(f.read(), filename=unicode(filename))
+        f = open(os.path.join(os.path.dirname(__file__), filename), "rb")
+        return namedfile.NamedBlobFile(f.read(), filename=filename)
 
     @property
     def file_pdf(self):
@@ -32,7 +32,9 @@ class BaseTestCase(unittest.TestCase):
         self.portal = self.layer["portal"]
         self.request = self.layer["request"]
         alsoProvides(self.request, IImioAnnexLayer)
-        api.user.create(email="test@test.com", username="adminuser", password="secret")
+        api.user.create(
+            email="test@test.com", username="adminuser", password="secret123"
+        )
         api.user.grant_roles(username="adminuser", roles=["Manager"])
         login(self.portal, "adminuser")
         self.folder = api.content.create(

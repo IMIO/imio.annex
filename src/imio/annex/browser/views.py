@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 
 from AccessControl import Unauthorized
-from cgi import escape
 from collective.eeafaceted.batchactions import _ as _CEBA
 from collective.eeafaceted.batchactions.browser.views import BaseBatchActionForm
 from collective.iconifiedcategory.utils import calculate_filesize
+from html import escape
 from imio.annex import _
 from imio.annex import logger
 from imio.annex.content.annex import IAnnex
@@ -496,7 +496,7 @@ class ExportPDFBatchActionForm(
             '<li><a href="%s" target="_blank">%s</a> : %s</li>'
             % (
                 obj.absolute_url(),
-                escape(safe_unicode(obj.Title())),
+                escape(safe_unicode(obj.Title()), False),
                 translate(reason, context=self.request),
             )
             for obj, reason in excluded

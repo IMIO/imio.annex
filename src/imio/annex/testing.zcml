@@ -1,5 +1,6 @@
 <configure
     xmlns="http://namespaces.zope.org/zope"
+    xmlns:browser="http://namespaces.zope.org/browser"
     xmlns:genericsetup="http://namespaces.zope.org/genericsetup"
     xmlns:i18n="http://namespaces.zope.org/i18n"
     i18n_domain="imio.annex"
@@ -27,6 +28,24 @@
       description="Installs the test fixture for the imio.annex add-on."
       provides="Products.GenericSetup.interfaces.EXTENSION"
       directory="profiles/testing"
+      />
+
+  <!-- The export PDF and Zip forms are registered by the applications on their own
+       containers, register them on everything for the tests. -->
+  <browser:page
+      for="*"
+      layer="imio.annex.interfaces.IImioAnnexLayer"
+      name="export-pdf-form"
+      class="imio.annex.browser.views.ExportPDFForm"
+      permission="zope2.View"
+      />
+
+  <browser:page
+      for="*"
+      layer="imio.annex.interfaces.IImioAnnexLayer"
+      name="export-zip-form"
+      class="imio.annex.browser.views.ExportZipForm"
+      permission="zope2.View"
       />
 
 </configure>

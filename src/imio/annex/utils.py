@@ -4,8 +4,8 @@ from collective.iconifiedcategory.utils import get_categorized_elements
 from imio.annex import HAS_DOCUMENTVIEWER
 from io import BytesIO
 from plone import api
-from PyPDF2 import PdfFileReader
-from PyPDF2 import PdfFileWriter
+from PyPDF2 import PdfReader
+from PyPDF2 import PdfWriter
 from PyPDF2.errors import PdfReadError
 from zope.annotation import IAnnotations
 
@@ -29,17 +29,17 @@ def concatenate_pdf(elements, get_content, two_sided=False):
     """
     if len(elements) == 1:
         return BytesIO(get_content(elements[0]))
-    output_writer = PdfFileWriter()
+    output_writer = PdfWriter()
     for i, element in enumerate(elements, start=1):
         try:
-            output_writer.appendPagesFromReader(
-                PdfFileReader(BytesIO(get_content(element)), strict=False)
+            output_writer.append_pages_from_reader(
+                PdfReader(BytesIO(get_content(element)), strict=False)
             )
         except PdfReadError as exc:
             raise ExportPDFReadError(element, str(exc))
         # by position, an element may be repeated
-        if two_sided and output_writer.getNumPages() % 2 != 0 and i < len(elements):
-            output_writer.addBlankPage()
+        if two_sided and len(output_writer.pages) % 2 != 0 and i < len(elements):
+            output_writer.add_blank_page()
     pdf_file_content = BytesIO()
     output_writer.write(pdf_file_content)
     return pdf_file_content
