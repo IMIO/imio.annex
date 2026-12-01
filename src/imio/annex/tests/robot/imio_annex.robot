@@ -1,8 +1,8 @@
 *** Settings ***
-Documentation  imio.annex keywords, built on the ui_plone${PLONE_MAJOR}.robot keywords.
+Documentation  imio.annex keywords, built on the ui_plone6.robot keywords.
 ...            Fixture (testing.py): categories config/group/category and config/group/pdf-category (PDF only),
 ...            folder holding the annexes annex and annex-2 (annex.txt, category Category, by test_user_1_).
-Resource  ui_plone${PLONE_MAJOR}.robot
+Resource  ui_plone6.robot
 Library  OperatingSystem
 
 
