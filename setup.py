@@ -46,7 +46,7 @@ setup(
     install_requires=[
         'collective.dms.scanbehavior>1.3.1',
         'collective.documentviewer',
-        'collective.iconifiedcategory',
+        'collective.iconifiedcategory>0.77',
         'collective.monkeypatcher',
         'collective.quickupload',
         'imio.dashboard',
