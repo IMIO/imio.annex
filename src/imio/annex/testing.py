@@ -81,7 +81,7 @@ def _add_sessions(app):
     )
 
 
-def annex_file(data=b"Annex content", filename=u"annex.txt", content_type="text/plain"):
+def annex_file(data=b"Annex content", filename="annex.txt", content_type="text/plain"):
     """File to store in an annex."""
     return NamedBlobFile(data=data, filename=filename, contentType=content_type)
 
@@ -135,8 +135,8 @@ class ImioAnnexLayer(PloneSandboxLayer):
         with open(ICON_PATH, "rb") as icon:
             icon_data = icon.read()
         for category_id, title, only_pdf in (
-            ("category", u"Category", False),
-            ("pdf-category", u"PDF only", True),
+            ("category", "Category", False),
+            ("pdf-category", "PDF only", True),
         ):
             api.content.create(
                 container=group,
@@ -144,14 +144,14 @@ class ImioAnnexLayer(PloneSandboxLayer):
                 id=category_id,
                 title=title,
                 predefined_title=title,
-                icon=NamedBlobImage(data=icon_data, filename=u"icon.png"),
+                icon=NamedBlobImage(data=icon_data, filename="icon.png"),
                 only_pdf=only_pdf,
             )
         # a folder holding 2 annexes
         folder = api.content.create(
             container=portal, type="Folder", id="folder", title="Folder"
         )
-        for annex_id, title in (("annex", u"Annex"), ("annex-2", u"Annex 2")):
+        for annex_id, title in (("annex", "Annex"), ("annex-2", "Annex 2")):
             api.content.create(
                 container=folder,
                 type="annex",
@@ -165,6 +165,30 @@ class ImioAnnexLayer(PloneSandboxLayer):
 
 
 IMIO_ANNEX_FIXTURE = ImioAnnexLayer()
+
+
+class ImioAnnexCategoriesLayer(PloneSandboxLayer):
+    """The categories of the collective.iconifiedcategory testing profile (tests.base)."""
+
+    defaultBases = (PLONE_APP_CONTENTTYPES_FIXTURE,)
+
+    def setUpZope(self, app, configurationContext):
+        _fix_namespace_paths()
+        self.loadZCML("testing.zcml", package=imio.annex)
+
+    def setUpPloneSite(self, portal):
+        # collective.fingerpointing logs the content creations with the global request
+        setRequest(portal.REQUEST)
+        # brings the ContentCategoryConfiguration "config" used by annexes
+        applyProfile(portal, "collective.iconifiedcategory:testing")
+        applyProfile(portal, "imio.annex:testing")
+        setRequest(None)
+
+
+IMIO_ANNEX_CATEGORIES_FUNCTIONAL_TESTING = FunctionalTesting(
+    bases=(ImioAnnexCategoriesLayer(),),
+    name="ImioAnnexCategoriesLayer:FunctionalTesting",
+)
 
 IMIO_ANNEX_INTEGRATION_TESTING = IntegrationTesting(
     bases=(IMIO_ANNEX_FIXTURE,),

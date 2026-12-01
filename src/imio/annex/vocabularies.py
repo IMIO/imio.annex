@@ -7,19 +7,18 @@ from imio.helpers.content import get_vocab
 from plone import api
 from Products.CMFPlone.utils import safe_unicode
 from zope.i18n import translate
-from zope.interface import implements
+from zope.interface import implementer
 from zope.schema.interfaces import IVocabularyFactory
 from zope.schema.vocabulary import SimpleTerm
 from zope.schema.vocabulary import SimpleVocabulary
 
-import cgi
+import html
 
 
+@implementer(IVocabularyFactory)
 class ContainedAnnexesVocabulary(object):
     """Vocabulary listing the annexes contained in the context, terms may be
     disabled by overriding _check_disable_term."""
-
-    implements(IVocabularyFactory)
 
     def __call__(
         self,
@@ -61,7 +60,7 @@ class ContainedAnnexesVocabulary(object):
             if include_parent_title:
                 parent_title = (
                     '<span class="contained_annex_parent_title">{0}</span><br>'.format(
-                        cgi.escape(safe_unicode(context.Title(**title_kwargs)), True)
+                        html.escape(safe_unicode(context.Title(**title_kwargs)), True)
                     )
                 )
                 arrow = '<span class="titleVisualPadding">➔ </span>'
@@ -73,14 +72,14 @@ class ContainedAnnexesVocabulary(object):
                     'width="16px" height="16px"> {3}{4}. {5}'.format(
                         portal_url,
                         annex_info["icon_url"],
-                        cgi.escape(safe_unicode(annex_info["category_title"]), True),
+                        html.escape(safe_unicode(annex_info["category_title"]), True),
                         (
                             self._portal_type_title(context, annex_info)
                             if include_portal_type
                             else ""
                         ),
                         str(i),
-                        cgi.escape(safe_unicode(annex_info["title"]), True),
+                        html.escape(safe_unicode(annex_info["title"]), True),
                     )
                 )
                 i += 1
@@ -91,7 +90,7 @@ class ContainedAnnexesVocabulary(object):
                 term = SimpleTerm(
                     annex_info[token_value], annex_info[token_value], term_title
                 )
-                term.description = cgi.escape(
+                term.description = html.escape(
                     safe_unicode(annex_info["description"]), True
                 ).replace("\n", "<br>")
                 # check if need to disable term, this may complete term.title
