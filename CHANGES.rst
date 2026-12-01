@@ -24,6 +24,8 @@ Changelog
   [duchenean]
 - Dropped support for Plone versions below 6.2.
   [chris-adam]
+- Dropped support for Python 3.10.
+  [chris-adam]
 
 
 2.29.0 (2026-11-26)
