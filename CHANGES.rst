@@ -2,15 +2,30 @@ Changelog
 =========
 
 
-2.29.1 (unreleased)
--------------------
+3.0.0 (unreleased)
+------------------
 
+- Migrated to Plone 6.2 and Python 3, dropped Plone 4 support, added unit and robot tests.
+  collective.documentviewer is optional: without it, no annex preview.
+  [chris-adam]
 - Monkeypatched `Products.CMFCore.WorkflowTool.WorkflowTool._reindexWorkflowVariables`
   to do nothing for an element without workflow (annexes, `File`, `Image`, ...),
   when an element is added, it was doing a complete reindex (every indexes and
   metadata) right before the complete index of the element so every element
   without workflow was catalogued 2 times when added.
   [gbastien]
+- Fixed the patch of the conversion queue for collective.documentviewer 6:
+  it patches `async_utils.CeleryJobRunner`, because documentviewer 6 has no `async` module.
+  [duchenean]
+- Fixed the imports of the annexes batch actions: the widget comes from `plonemeeting.core`
+  (PloneMeeting on Plone 6) and `PdfReadError` from `PyPDF2.errors`.
+  [duchenean]
+- Fixed the quick upload when the request has no session (`REQUEST.SESSION` is `None`).
+  [duchenean]
+- Dropped support for Plone versions below 6.2.
+  [chris-adam]
+- Dropped support for Python 3.10.
+  [chris-adam]
 
 
 2.29.0 (2026-11-26)
