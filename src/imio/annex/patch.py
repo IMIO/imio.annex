@@ -7,7 +7,6 @@ Created by mpeeters
 :license: GPL, see LICENCE.txt for more details.
 """
 
-from collective.documentviewer.convert import Converter
 from imio.annex.events import ConversionReallyFinishedEvent
 from imio.annex.events import ConversionStartedEvent
 from Products.CMFCore.WorkflowTool import WorkflowTool
@@ -15,6 +14,9 @@ from zope.event import notify
 
 
 def converter_call(self, *args, **kwargs):
+    # collective.documentviewer is optional, this patch is only applied when installed
+    from collective.documentviewer.convert import Converter
+
     notify(ConversionStartedEvent(self.context))
     res = Converter._old___call__(self, *args, **kwargs)
     # in collective.documentviewer, ConversionFinishedEvent is called before

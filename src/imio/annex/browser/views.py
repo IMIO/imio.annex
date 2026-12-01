@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 
 from AccessControl import Unauthorized
-from cgi import escape
 from collective.eeafaceted.batchactions import _ as _CEBA
 from collective.eeafaceted.batchactions.browser.views import BaseBatchActionForm
 from collective.iconifiedcategory.utils import calculate_filesize
+from html import escape
 from imio.annex import _
 from imio.annex import logger
 from imio.annex.content.annex import IAnnex
@@ -13,8 +13,8 @@ from io import BytesIO
 from plone import api
 from plone.rfc822.interfaces import IPrimaryFieldInfo
 from Products.CMFPlone.utils import safe_unicode
-from PyPDF2 import PdfFileReader
-from PyPDF2 import PdfFileWriter
+from PyPDF2 import PdfReader
+from PyPDF2 import PdfWriter
 from PyPDF2.errors import PdfReadError
 from z3c.form import button
 from z3c.form import form as z3c_form
@@ -497,7 +497,7 @@ class ExportPDFBatchActionForm(
             '<li><a href="%s" target="_blank">%s</a> : %s</li>'
             % (
                 obj.absolute_url(),
-                escape(safe_unicode(obj.Title())),
+                escape(safe_unicode(obj.Title()), False),
                 translate(reason, context=self.request),
             )
             for obj, reason in excluded
@@ -581,11 +581,11 @@ class ExportPDFBatchActionForm(
         if not self._check_max_total_size(annexes):
             return
         # create unique PDF file
-        output_writer = PdfFileWriter()
+        output_writer = PdfWriter()
         for i, annex in enumerate(annexes, start=1):
             try:
-                output_writer.appendPagesFromReader(
-                    PdfFileReader(BytesIO(self._annex_content(annex)), strict=False)
+                output_writer.append_pages_from_reader(
+                    PdfReader(BytesIO(self._annex_content(annex)), strict=False)
                 )
             except PdfReadError as exc:
                 api.portal.show_message(
@@ -608,10 +608,10 @@ class ExportPDFBatchActionForm(
                 return
             if (
                 data.get("two_sided")
-                and output_writer.getNumPages() % 2 != 0
+                and len(output_writer.pages) % 2 != 0
                 and i < len(annexes)
             ):  # by position, an annex may be repeated
-                output_writer.addBlankPage()
+                output_writer.add_blank_page()
         pdf_file_content = BytesIO()
         output_writer.write(pdf_file_content)
         self.request.set("pdf_file_content", pdf_file_content)
@@ -709,18 +709,18 @@ class ExportPDFForm(z3c_form.Form):
     def _do_export_pdf(self, data):
         content = self._elements_content(data)
         # create unique PDF file
-        output_writer = PdfFileWriter()
+        output_writer = PdfWriter()
         for element_id in data["elements"]:
-            output_writer.appendPagesFromReader(
-                PdfFileReader(BytesIO(content[element_id]), strict=False)
+            output_writer.append_pages_from_reader(
+                PdfReader(BytesIO(content[element_id]), strict=False)
             )
             # keep every element starting on a recto
             if (
                 data.get("two_sided")
-                and output_writer.getNumPages() % 2 != 0
+                and len(output_writer.pages) % 2 != 0
                 and element_id != data["elements"][-1]
             ):
-                output_writer.addBlankPage()
+                output_writer.add_blank_page()
         pdf_file_content = BytesIO()
         output_writer.write(pdf_file_content)
         self.request.set("pdf_file_content", pdf_file_content)
