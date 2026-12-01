@@ -11,6 +11,11 @@ Changelog
   metadata) right before the complete index of the element so every element
   without workflow was catalogued 2 times when added.
   [gbastien]
+- While adding an annex with quickupload, check the file format with
+  `collective.iconifiedcategory` `validate_file_format` (category `accepted_formats`,
+  formerly `only_pdf`), a PDF file is no more always accepted.
+  Requires `collective.iconifiedcategory` with `accepted_formats` (0.78+).
+  [gbastien]
 
 
 2.29.0 (2026-11-26)

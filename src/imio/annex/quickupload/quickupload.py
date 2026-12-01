@@ -9,7 +9,7 @@ Created by mpeeters
 
 from AccessControl import Unauthorized
 from Acquisition import aq_inner
-from collective.iconifiedcategory.utils import validateFileIsPDF
+from collective.iconifiedcategory.utils import validate_file_format
 from collective.quickupload import logger
 from collective.quickupload.browser.quick_upload import get_content_type
 from collective.quickupload.browser.quick_upload import getDataFromAllRequests
@@ -85,10 +85,10 @@ class QuickUploadFileInit(QuickUploadInit):
         return super(QuickUploadFileInit, self).upload_settings()
 
 
-def _check_validateFileIsPDF(obj, request, portal_type, content_type):
-    """Check if used content_category requires a PDF file only if adding an
-       annex and p_content_type is not already a PDF."""
-    if portal_type in ['annex', 'annexDecision'] and content_type != 'application/pdf':
+def _check_file_format(obj, request, portal_type, content_type):
+    """When adding an annex, check that p_content_type is accepted
+       by the used content_category (accepted_formats)."""
+    if portal_type in ['annex', 'annexDecision']:
         data = Data([], [], [])
         data.__context__ = obj
         content_category = getDataFromAllRequests(request, 'content_category') or ''
@@ -96,7 +96,7 @@ def _check_validateFileIsPDF(obj, request, portal_type, content_type):
         data.contentType = content_type
         if portal_type == 'annexDecision':
             request.set('force_use_item_decision_annexes_group', True)
-        validateFileIsPDF(data)
+        validate_file_format(data)
         if portal_type == 'annexDecision':
             request.set('force_use_item_decision_annexes_group', False)
 
@@ -225,7 +225,7 @@ class QuickUploadFileView(QuickUploadFile):
                 try:
                     self.request.set('defer_categorized_content_created_event', True)
                     # check if PDF before new object is created
-                    _check_validateFileIsPDF(self.context, self.request, portal_type, content_type)
+                    _check_file_format(self.context, self.request, portal_type, content_type)
                     f = updater(overwritten_file, file_name, title,
                                 description, content_type, file_data)
                     self.request.set('defer_categorized_content_created_event', False)
@@ -251,7 +251,7 @@ class QuickUploadFileView(QuickUploadFile):
                 try:
                     self.request.set('defer_categorized_content_created_event', True)
                     # check if PDF before new object is created
-                    _check_validateFileIsPDF(self.context, self.request, portal_type, content_type)
+                    _check_file_format(self.context, self.request, portal_type, content_type)
                     f = factory(file_name, title, description, content_type,
                                 file_data, portal_type)
                     self.request.set('defer_categorized_content_created_event', False)
