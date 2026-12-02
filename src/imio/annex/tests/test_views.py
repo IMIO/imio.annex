@@ -5,6 +5,7 @@ from imio.annex.browser.views import DownloadElementsAnnexesBatchActionForm
 from imio.annex.browser.views import ExportPDFBatchActionForm
 from imio.annex.browser.views import LARGE_ZIP_FILE_MESSAGE
 from imio.annex.tests.base import BaseTestCase
+from imio.annex.utils import concatenate_pdf
 from plone import api
 from Products.statusmessages.interfaces import IStatusMessage
 from PyPDF2 import PdfFileReader
@@ -56,6 +57,9 @@ class TestExportPDFForm(BaseTestCase):
         data['two_sided'] = True
         # a blank page is added after annex1, none after the last element
         self.assertEqual(self._num_pages(self.form._do_export_pdf(data)), 3)
+        # a single element is returned as is
+        data['elements'] = [self.annex1.getId()]
+        self.assertEqual(self.form._do_export_pdf(data).getvalue(), self.annex1.file.data)
 
     def test__check_auth(self):
         """_may_export is the hook used to protect the form."""
@@ -185,14 +189,28 @@ class TestExportPDFBatchActionForm(BaseTestCase):
         self.assertIn('form-widgets-annexes', rendered)
         self.assertIn('form-widgets-two_sided', rendered)
         self.assertEqual(self._num_pages(form._apply()), 2)
-        self.assertEqual(
-            self._num_pages(form._apply(annexes=[self.annex2.UID()])), 1)
+        # a single annex is returned as is
+        self.assertEqual(form._apply(annexes=[self.annex2.UID()]).getvalue(), self.annex2.file.data)
         # selected order is kept
         self.assertEqual(
             form._selected_annexes([self.annex2.UID(), self.annex1.UID()]),
             [self.annex2, self.annex1])
         # a disabled (or unknown) annex may not be exported
         self.assertRaises(Unauthorized, form._apply, annexes=[self.txt_annex.UID()])
+
+    def test_concatenate_pdf_repeated_element(self):
+        """An element may be repeated: the blank page is managed by position, not by element."""
+        get_content = lambda annex: annex.file.data  # noqa
+        # a blank page after the first annex1 (1 page), none after the last one
+        self.assertEqual(self._num_pages(concatenate_pdf([self.annex1, self.annex1], get_content, True)), 3)
+        self.assertEqual(self._num_pages(concatenate_pdf([self.annex1, self.annex1], get_content, False)), 2)
+
+    def test__apply_read_error(self):
+        """An unreadable PDF stops the export and its element is kept for the redirection."""
+        form = self._form([self.folder.UID(), self.folder2.UID()])
+        form._annex_content = lambda annex: "not a pdf" if annex == self.annex2 else annex.file.data
+        self.assertIsNone(form._apply())
+        self.assertEqual(self.request.get('export_pdf_error_url'), self.folder2.absolute_url())
 
     def test__update_nothing_to_export(self):
         """Action can not be applied when selected elements have no PDF annex."""
