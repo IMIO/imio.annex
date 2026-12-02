@@ -2,8 +2,45 @@
 
 from collective.documentviewer.settings import GlobalSettings
 from collective.iconifiedcategory.utils import get_categorized_elements
+from io import BytesIO
 from plone import api
+from PyPDF2 import PdfFileReader
+from PyPDF2 import PdfFileWriter
+from PyPDF2.utils import PdfReadError
 from zope.annotation import IAnnotations
+
+
+class ExportPDFReadError(PdfReadError):
+    """The PDF content of an element can not be read."""
+
+    def __init__(self, element, msg):
+        super(ExportPDFReadError, self).__init__(msg)
+        self.element = element
+
+
+def concatenate_pdf(elements, get_content, two_sided=False):
+    """Return a BytesIO with the PDF contents of p_elements concatenated, in the given order.
+
+    :param elements: the elements to export, an element may be repeated
+    :param get_content: function returning the PDF binary content of an element
+    :param two_sided: a blank page is added after an element ending on a recto, except the last one
+    :return: a BytesIO, a single element content is returned as is: nothing to read and write
+    :raise ExportPDFReadError: holding the element whose content can not be read
+    """
+    if len(elements) == 1:
+        return BytesIO(get_content(elements[0]))
+    output_writer = PdfFileWriter()
+    for i, element in enumerate(elements, start=1):
+        try:
+            output_writer.appendPagesFromReader(PdfFileReader(BytesIO(get_content(element)), strict=False))
+        except PdfReadError as exc:
+            raise ExportPDFReadError(element, str(exc))
+        # by position, an element may be repeated
+        if two_sided and output_writer.getNumPages() % 2 != 0 and i < len(elements):
+            output_writer.addBlankPage()
+    pdf_file_content = BytesIO()
+    output_writer.write(pdf_file_content)
+    return pdf_file_content
 
 
 def get_annexes_to_print(container, portal_type=None, sort_on=None, filters={"to_print": True}, caching=True):
