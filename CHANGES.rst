@@ -7,7 +7,7 @@ Changelog
 
 - PDF export (form and batch action): a single selected file is returned as is.
   [sgeulette]
-- The concatenation is done by the common`utils.concatenate_pdf` function.
+- The concatenation is done by the common `utils.concatenate_pdf` function.
   [sgeulette]
 - Monkeypatched `Products.CMFCore.WorkflowTool.WorkflowTool._reindexWorkflowVariables`
   to do nothing for an element without workflow (annexes, `File`, `Image`, ...),
