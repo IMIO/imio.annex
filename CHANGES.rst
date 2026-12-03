@@ -20,6 +20,11 @@ Changelog
   formerly `only_pdf`), a PDF file is no more always accepted.
   Requires `collective.iconifiedcategory` with `accepted_formats` (0.78+).
   [gbastien]
+- The title link of an annex in the categorized table (`columns.PrettyLinkColumn`)
+  has an `id` (`utils.get_annex_anchor`, `annex-<UID>`) so an url ending
+  with `#<anchor>` points to this annex.
+  Requires `imio.prettylink` with the `css_id` parameter (1.25+).
+  [gbastien]
 
 
 2.29.0 (2026-11-26)
