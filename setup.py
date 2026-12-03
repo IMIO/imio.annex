@@ -50,6 +50,7 @@ setup(
         'collective.monkeypatcher',
         'collective.quickupload',
         'imio.dashboard',
+        'imio.prettylink>1.24',
         'plone.api',
         'plone.app.lockingbehavior',
         'PyPDF2',

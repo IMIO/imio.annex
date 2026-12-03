@@ -12,6 +12,7 @@ from collective.iconifiedcategory.browser.tabview import FilesizeColumn as Iconi
 from collective.iconifiedcategory.browser.tabview import LastModificationColumn as IconifiedLastModificationColumn
 from collective.iconifiedcategory.interfaces import IIconifiedCategorySettings
 from imio.annex import _
+from imio.annex.utils import get_annex_anchor
 from plone import api
 from Products.CMFPlone.utils import safe_unicode
 from zope.i18n import translate
@@ -28,6 +29,9 @@ class PrettyLinkColumn(DashboardPrettyLinkColumn):
 
     def getPrettyLink(self, obj):
         """Display the description just under the pretty link."""
+        # an id on the link so an url ending with "#<anchor>" points to this annex,
+        # params are set on the IPrettyLink adapter
+        self.params = dict(self.params, css_id=get_annex_anchor(obj.UID()))
         pl = super(PrettyLinkColumn, self).getPrettyLink(obj)
 
         # simple blank space

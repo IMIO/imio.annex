@@ -43,6 +43,12 @@ def concatenate_pdf(elements, get_content, two_sided=False):
     return pdf_file_content
 
 
+def get_annex_anchor(uid):
+    """Return the id of the link to the annex p_uid in the categorized table,
+       so an url ending with "#<anchor>" points to this annex."""
+    return u"annex-{0}".format(uid)
+
+
 def get_annexes_to_print(container, portal_type=None, sort_on=None, filters={"to_print": True}, caching=True):
     ''' '''
     res = None
