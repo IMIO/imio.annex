@@ -26,7 +26,6 @@ Changelog
   Requires `imio.prettylink` with the `css_id` parameter (1.25+).
   [gbastien]
 
-
 2.29.0 (2026-11-26)
 -------------------
 
@@ -89,7 +88,6 @@ Changelog
   domain) like for `ExportPDFBatchActionForm`, so the button id is now
   `form-buttons-download_export_pdf`.
   [gbastien]
-
 
 2.28.0 (2026-11-16)
 -------------------

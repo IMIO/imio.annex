@@ -1,6 +1,8 @@
 graft src/imio
 graft docs
-include *.rst
+include *.rst *.cfg *.txt
 global-exclude *.pyc
 include *.py
 include buildout.cfg
+include Makefile
+exclude .coveragerc
