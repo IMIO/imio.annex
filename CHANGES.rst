@@ -2,7 +2,7 @@ Changelog
 =========
 
 
-2.29.1 (unreleased)
+2.30.0 (2026-12-04)
 -------------------
 
 - PDF export (form and batch action): a single selected file is returned as is.
