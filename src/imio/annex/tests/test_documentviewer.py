@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Tests of everything relying on collective.documentviewer (replaced on Plone 6).
 
 One class per tested production class or module, as in the other test modules.
@@ -47,7 +46,7 @@ PDF = b"%PDF-1.4 not really a PDF"
 )
 class DocumentviewerTestCase(ImioAnnexTestCase):
     def setUp(self):
-        super(DocumentviewerTestCase, self).setUp()
+        super().setUp()
         # conversions are triggered by the tests
         GlobalSettings(self.portal).auto_convert = False
         # imio.annex does not install collective.documentviewer: the views of
@@ -63,7 +62,7 @@ class DocumentviewerTestCase(ImioAnnexTestCase):
             to_print=to_print,
             file=annex_file(
                 data=PDF,
-                filename=u"{0}.pdf".format(annex_id),
+                filename=f"{annex_id}.pdf",
                 content_type="application/pdf",
             ),
             content_category=calculate_category_id(self.category),
@@ -82,7 +81,7 @@ class DocumentviewerTestCase(ImioAnnexTestCase):
             blob = Blob()
             with blob.open("w") as image:
                 image.write(b"page image")
-            blob_files["large/dump_{0}.png".format(number)] = blob
+            blob_files[f"large/dump_{number}.png"] = blob
         settings.blob_files = blob_files
         # sent by the patched Converter.__call__
         notify(ConversionReallyFinishedEvent(annex))
@@ -90,7 +89,7 @@ class DocumentviewerTestCase(ImioAnnexTestCase):
 
 class TestPatch(DocumentviewerTestCase):
     def setUp(self):
-        super(TestPatch, self).setUp()
+        super().setUp()
         self.events = []
         # registered in the site manager of the portal: its lookup cache is not reset when the global
         # registry of the test layer changes
@@ -105,7 +104,7 @@ class TestPatch(DocumentviewerTestCase):
         )
 
     def test_converter_call(self):
-        annex = self.pdf_annex("pdf", u"PDF")
+        annex = self.pdf_annex("pdf", "PDF")
         uid = annex.UID()
         self.assertEqual(
             self.folder.categorized_elements[uid]["preview_status"], "not_converted"
@@ -124,7 +123,7 @@ class TestPatch(DocumentviewerTestCase):
         )
 
     def test_jobrunner_queue_it(self):
-        annex = self.pdf_annex("pdf", u"PDF")
+        annex = self.pdf_annex("pdf", "PDF")
         # the Celery task is replaced: collective.celery may not be installed
         task = mock.Mock()
         task.delay.return_value = mock.Mock(id="task-id")
@@ -142,7 +141,7 @@ class TestPatch(DocumentviewerTestCase):
 class TestContentEvents(DocumentviewerTestCase):
     def test_annex_file_changed(self):
         """Does nothing, for convertible annexes or not."""
-        annex = self.pdf_annex("pdf", u"PDF")
+        annex = self.pdf_annex("pdf", "PDF")
         self.assertIsNone(annex_file_changed(AnnexFileChangedEvent(annex, annex.file)))
         self.assertIsNone(
             annex_file_changed(AnnexFileChangedEvent(self.annex, self.annex.file))
@@ -152,7 +151,7 @@ class TestContentEvents(DocumentviewerTestCase):
 
 class TestAnnex(DocumentviewerTestCase):
     def test_show_preview(self):
-        annex = self.pdf_annex("pdf", u"PDF")
+        annex = self.pdf_annex("pdf", "PDF")
         self.assertFalse(annex.show_preview())
         self.converted(annex)
         self.assertEqual(
@@ -163,8 +162,8 @@ class TestAnnex(DocumentviewerTestCase):
 
 class TestAnnexPrettyLinkAdapter(DocumentviewerTestCase):
     def setUp(self):
-        super(TestAnnexPrettyLinkAdapter, self).setUp()
-        self.pdf = self.pdf_annex("pdf", u"PDF")
+        super().setUp()
+        self.pdf = self.pdf_annex("pdf", "PDF")
         self.category.show_preview = 1
 
     def test__get_url(self):
@@ -174,15 +173,15 @@ class TestAnnexPrettyLinkAdapter(DocumentviewerTestCase):
         self.assertTrue(adapter.is_preview)
         self.assertEqual(
             adapter._get_url(),
-            u"http://nohost/plone/folder/pdf/documentviewer#document/#/p1",
+            "http://nohost/plone/folder/pdf/documentviewer#document/#/p1",
         )
         self.assertIn(
-            u"href='http://nohost/plone/folder/pdf/documentviewer#document/#/p1'",
+            "href='http://nohost/plone/folder/pdf/documentviewer#document/#/p1'",
             IPrettyLink(self.pdf).getLink(),
         )
 
     def test__leadingIcons(self):
-        icon = (get_category_icon_url(self.category), u"Category")
+        icon = (get_category_icon_url(self.category), "Category")
         # conversion in progress
         Settings(self.pdf).converting = True
         notify(ConversionReallyFinishedEvent(self.pdf))
@@ -191,17 +190,17 @@ class TestAnnexPrettyLinkAdapter(DocumentviewerTestCase):
             [
                 (
                     "@@iconresolver/hourglass-split",
-                    u"The document is currently under conversion, please refresh the page in a few minutes",
+                    "The document is currently under conversion, please refresh the page in a few minutes",
                 ),
                 icon,
-                ("@@iconresolver/contenttype/file", u"Preview"),
+                ("@@iconresolver/contenttype/file", "Preview"),
             ],
         )
         # converted
         self.converted(self.pdf)
         self.assertEqual(
             IPrettyLink(self.pdf)._leadingIcons(),
-            [icon, ("@@iconresolver/contenttype/file", u"Preview")],
+            [icon, ("@@iconresolver/contenttype/file", "Preview")],
         )
         # the category doesn't show the preview
         self.category.show_preview = 0
@@ -215,10 +214,10 @@ class TestUtils(DocumentviewerTestCase):
 
     def test_get_annexes_to_print(self):
         self.assertIs(safe_utils.get_annexes_to_print, get_annexes_to_print)
-        pdf_1 = self.pdf_annex("pdf-1", u"PDF 1", to_print=True)
-        pdf_2 = self.pdf_annex("pdf-2", u"PDF 2", to_print=True)
-        not_to_print = self.pdf_annex("pdf-3", u"PDF 3")
-        not_converted = self.pdf_annex("pdf-4", u"PDF 4", to_print=True)
+        pdf_1 = self.pdf_annex("pdf-1", "PDF 1", to_print=True)
+        pdf_2 = self.pdf_annex("pdf-2", "PDF 2", to_print=True)
+        not_to_print = self.pdf_annex("pdf-3", "PDF 3")
+        not_converted = self.pdf_annex("pdf-4", "PDF 4", to_print=True)
         self.converted(pdf_1, num_pages=2)
         self.converted(pdf_2)
         self.converted(not_to_print)
@@ -230,7 +229,7 @@ class TestUtils(DocumentviewerTestCase):
         def blob_path(annex, number):
             return (
                 Settings(annex)
-                .blob_files["large/dump_{0}.png".format(number)]
+                .blob_files[f"large/dump_{number}.png"]
                 .committed()
             )
 
@@ -286,7 +285,7 @@ class TestUtils(DocumentviewerTestCase):
         os.makedirs(large_1)
         for number in (1, 2):
             with open(
-                os.path.join(large_1, "dump_{0}.png".format(number)), "wb"
+                os.path.join(large_1, f"dump_{number}.png"), "wb"
             ) as image:
                 image.write(b"page image")
         annexes = get_annexes_to_print(self.folder, caching=False)

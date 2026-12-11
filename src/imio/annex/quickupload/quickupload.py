@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 imio.annex
 ----------
@@ -54,10 +53,10 @@ class QuickUploadPortletView(QuickUploadView):
         return utils.is_iconified_categorized(self.typeupload)
 
     def script_content(self):
-        result = super(QuickUploadPortletView, self).script_content()
+        result = super().script_content()
         # off: pat-plone-modal (Plone 6) loads the links of the modal in the modal
-        return u"""
-{0}
+        return """
+{}
 jQuery('a#copy_categories').off('click').click(PloneQuickUpload.extendCategories);
         """.format(
             result
@@ -75,7 +74,7 @@ class QuickUploadFileInit(QuickUploadInit):
             for session_key in ("mediaupload", "typeupload"):
                 if session_key in session.keys():
                     del session[session_key]
-        return super(QuickUploadFileInit, self).upload_settings()
+        return super().upload_settings()
 
 
 def _check_file_format(obj, request, portal_type, content_type):
@@ -134,12 +133,12 @@ class QuickUploadFileView(QuickUploadFile):
                 # not really useful here since the upload block
                 # is removed by "cancel" action, but
                 # could be useful if someone change the js behavior
-                return json.dumps({u"error": u"emptyError"})
+                return json.dumps({"error": "emptyError"})
             except Exception:
                 logger.error(
                     "Error when trying to read the file %s in request", file_name
                 )
-                return json.dumps({u"error": u"serverError"})
+                return json.dumps({"error": "serverError"})
         else:
             # using classic form post method (MSIE<=8)
             file = request.get("qqfile", None)
@@ -158,7 +157,7 @@ class QuickUploadFileView(QuickUploadFile):
                     "Test file size: the file %s is too big, upload "
                     "rejected" % filename
                 )
-                return json.dumps({u"error": u"sizeError"})
+                return json.dumps({"error": "sizeError"})
 
         # overwrite file
         try:
@@ -166,7 +165,7 @@ class QuickUploadFileView(QuickUploadFile):
                 file_name, context, unique=self.qup_prefs.object_unique_id
             )
         except MissingExtension:
-            return json.dumps({u"error": u"missingExtension"})
+            return json.dumps({"error": "missingExtension"})
 
         if (
             newid in context or file_name in context
@@ -185,7 +184,7 @@ class QuickUploadFileView(QuickUploadFile):
                 logger.debug(
                     "The file id for %s already exists, upload rejected" % file_name
                 )
-                return json.dumps({u"error": u"serverErrorAlreadyExists"})
+                return json.dumps({"error": "serverErrorAlreadyExists"})
 
             overwritten_file = updated_object
         else:
@@ -242,7 +241,7 @@ class QuickUploadFileView(QuickUploadFile):
                     raise
                 except Exception as e:
                     logger.error("Error updating %s file: %s", file_name, str(e))
-                    return json.dumps({u"error": u"serverError"})
+                    return json.dumps({"error": "serverError"})
 
             else:
                 factory = IQuickUploadFileFactory(context)
@@ -281,7 +280,7 @@ class QuickUploadFileView(QuickUploadFile):
                     raise
                 except Exception as e:
                     logger.error("Error creating %s file: %s", file_name, str(e))
-                    return json.dumps({u"error": u"serverError"})
+                    return json.dumps({"error": "serverError"})
 
             if f["success"] is not None:
                 o = f["success"]
@@ -289,15 +288,15 @@ class QuickUploadFileView(QuickUploadFile):
                 uid = IUUID(o)
 
                 msg = {
-                    u"success": True,
-                    u"uid": uid,
-                    u"name": o.getId(),
-                    u"title": o.pretty_title_or_id(),
+                    "success": True,
+                    "uid": uid,
+                    "name": o.getId(),
+                    "title": o.pretty_title_or_id(),
                 }
             else:
-                msg = {u"error": f["error"]}
+                msg = {"error": f["error"]}
         else:
-            msg = {u"error": u"emptyError"}
+            msg = {"error": "emptyError"}
 
         return json.dumps(msg)
 
@@ -337,15 +336,15 @@ class ImioAnnexQuickUploadCapableFileFactory(QuickUploadCapableFileFactory):
                         description=description,
                     )
                 except Unauthorized:
-                    error = u"serverErrorNoPermission"
+                    error = "serverErrorNoPermission"
                 except ValueError:
-                    error = u"serverErrorDisallowedType"
+                    error = "serverErrorDisallowedType"
                 except Exception as e:
-                    error = u"serverError"
+                    error = "serverError"
                     logger.exception(e)
 
                 if error:
-                    if error == u"serverError":
+                    if error == "serverError":
                         logger.info(
                             "An error happens with setId from filename, "
                             "the file has been created with a bad id, "

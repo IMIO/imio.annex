@@ -5,6 +5,8 @@ Changelog
 3.0.0 (unreleased)
 ------------------
 
+- Remove Python 2 syntax
+  [laulaz]
 - Complete the uninstall profile and drop the Plone 4 setup
   [laulaz]
 - Migrated to Plone 6.2 and Python 3, dropped Plone 4 support, added unit and robot tests.

@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 from collective.iconifiedcategory.utils import get_categorized_elements
 from imio.annex import HAS_DOCUMENTVIEWER
 from io import BytesIO
@@ -14,7 +12,7 @@ class ExportPDFReadError(PdfReadError):
     """The PDF content of an element can not be read."""
 
     def __init__(self, element, msg):
-        super(ExportPDFReadError, self).__init__(msg)
+        super().__init__(msg)
         self.element = element
 
 
@@ -48,7 +46,7 @@ def concatenate_pdf(elements, get_content, two_sided=False):
 def get_annex_anchor(uid):
     """Return the id of the link to the annex p_uid in the categorized table,
     so an url ending with "#<anchor>" points to this annex."""
-    return u"annex-{0}".format(uid)
+    return f"annex-{uid}"
 
 
 if HAS_DOCUMENTVIEWER:
@@ -64,7 +62,7 @@ def get_annexes_to_print(
         return []
     res = None
     if caching:
-        key = "utils-get_annexes_to_print-%s-%s-%s" % (
+        key = "utils-get_annexes_to_print-{}-{}-{}".format(
             container.UID(),
             portal_type,
             str(filters),

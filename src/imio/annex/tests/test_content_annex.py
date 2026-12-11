@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from collective.iconifiedcategory.utils import update_categorized_elements
 from imio.annex.content.annex import AnnexSchemaPolicy
 from imio.annex.content.annex import IAnnex

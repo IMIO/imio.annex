@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from imio.annex.quickupload.utils import is_iconified_categorized
 from imio.annex.testing import ImioAnnexTestCase
 

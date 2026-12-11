@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 from collective.iconifiedcategory.config import get_sort_categorized_tab
 from collective.iconifiedcategory.utils import get_categorized_elements
 from collective.iconifiedcategory.utils import render_filesize
@@ -16,7 +14,7 @@ import html
 
 
 @implementer(IVocabularyFactory)
-class ContainedAnnexesVocabulary(object):
+class ContainedAnnexesVocabulary:
     """Vocabulary listing the annexes contained in the context, terms may be
     disabled by overriding _check_disable_term."""
 
@@ -59,7 +57,7 @@ class ContainedAnnexesVocabulary(object):
             parent_title = arrow = ""
             if include_parent_title:
                 parent_title = (
-                    '<span class="contained_annex_parent_title">{0}</span><br>'.format(
+                    '<span class="contained_annex_parent_title">{}</span><br>'.format(
                         html.escape(safe_text(context.Title(**title_kwargs)), True)
                     )
                 )
@@ -68,8 +66,8 @@ class ContainedAnnexesVocabulary(object):
             for annex_info in annex_infos:
                 # term title is annex icon, number and title
                 term_title = (
-                    '<img src="{0}/{1}" title="{2}" '
-                    'width="16px" height="16px"> {3}{4}. {5}'.format(
+                    '<img src="{}/{}" title="{}" '
+                    'width="16px" height="16px"> {}{}. {}'.format(
                         portal_url,
                         annex_info["icon_url"],
                         html.escape(safe_text(annex_info["category_title"]), True),
@@ -84,7 +82,7 @@ class ContainedAnnexesVocabulary(object):
                 )
                 i += 1
                 if annex_info["warn_filesize"]:
-                    term_title += " ({0})".format(
+                    term_title += " ({})".format(
                         render_filesize(annex_info["filesize"])
                     )
                 term = SimpleTerm(
@@ -97,7 +95,7 @@ class ContainedAnnexesVocabulary(object):
                 self._check_disable_term(context, annex_info, categories_vocab, term)
                 # wrap annex part (including what _check_disable_term added)
                 term.title = (
-                    '{0}<span class="contained_annex_title">{1}{2}</span>'.format(
+                    '{}<span class="contained_annex_title">{}{}</span>'.format(
                         parent_title, arrow, term.title
                     )
                 )
@@ -138,7 +136,7 @@ class ExportPDFElementsVocabulary(ContainedAnnexesVocabulary):
     every non PDF annex is disabled."""
 
     def _check_disable_term(self, context, annex_info, categories_vocab, term):
-        super(ExportPDFElementsVocabulary, self)._check_disable_term(
+        super()._check_disable_term(
             context, annex_info, categories_vocab, term
         )
         if term.disabled is False and annex_info["contentType"] != "application/pdf":

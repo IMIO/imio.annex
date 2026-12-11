@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from collective.iconifiedcategory.utils import calculate_category_id
 from collective.iconifiedcategory.utils import remove_categorized_element
 from plone import api
@@ -201,14 +200,14 @@ IMIO_ANNEX_FUNCTIONAL_TESTING = FunctionalTesting(
 )
 
 
-class SetFieldValueWithoutCSRF(object):
+class SetFieldValueWithoutCSRF:
     """plone.app.robotframework 3.0.0 "Set field value" doesn't disable the CSRF protection:
     plone.protect aborts its change. Remove when fixed upstream."""
 
     def set_field_value(self, uid, field, value, field_type):
         """Set field value with a specific type"""
         disableCSRFProtection()
-        return super(SetFieldValueWithoutCSRF, self).set_field_value(
+        return super().set_field_value(
             uid, field, value, field_type
         )
 

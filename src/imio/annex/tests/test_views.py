@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 from AccessControl import Unauthorized
 from imio.annex.browser.views import DownloadElementsAnnexesBatchActionForm
 from imio.annex.browser.views import ExportPDFBatchActionForm
@@ -22,7 +20,7 @@ class TestExportPDFForm(BaseTestCase):
     """Test imio.annex.browser.views.ExportPDFForm."""
 
     def setUp(self):
-        super(TestExportPDFForm, self).setUp()
+        super().setUp()
         self.annex1 = self._add_annex(title="Annex 1")
         self.annex2 = self._add_annex(title="Annex 2")
         self.txt_annex = self._add_annex(title="Text annex", annex_file=self.file_txt)
@@ -97,7 +95,7 @@ class TestExportZipForm(BaseTestCase):
     """Test imio.annex.browser.views.ExportZipForm."""
 
     def setUp(self):
-        super(TestExportZipForm, self).setUp()
+        super().setUp()
         self.annex1 = self._add_annex(title="Annex 1")
         self.annex2 = self._add_annex(title="Annex 2")
         self.txt_annex = self._add_annex(title="Text annex", annex_file=self.file_txt)
@@ -161,7 +159,7 @@ class TestExportPDFBatchActionForm(BaseTestCase):
     """Test imio.annex.browser.views.ExportPDFBatchActionForm."""
 
     def setUp(self):
-        super(TestExportPDFBatchActionForm, self).setUp()
+        super().setUp()
         self.annex1 = self._add_annex(title="Annex 1")
         self.txt_annex = self._add_annex(title="Text annex", annex_file=self.file_txt)
         self.folder2 = api.content.create(
@@ -305,7 +303,7 @@ class TestDownloadElementsAnnexesBatchActionForm(BaseTestCase):
     """Test imio.annex.browser.views.DownloadElementsAnnexesBatchActionForm."""
 
     def setUp(self):
-        super(TestDownloadElementsAnnexesBatchActionForm, self).setUp()
+        super().setUp()
         self._add_annex(title="Annex 1")
         self._add_annex(title="Annex 2", annex_file=self.file_txt)
         self.folder2 = api.content.create(
@@ -425,7 +423,7 @@ class TestDownloadElementsAnnexesBatchActionForm(BaseTestCase):
         returned names are made safe."""
         form = self._form([self.folder.UID(), self.folder2.UID()])
         form._zip_folder_name = form._zip_filename_prefix = (
-            lambda element: "{0}: {1}/x".format(element.getId(), element.Title())
+            lambda element: f"{element.getId()}: {element.Title()}/x"
         )
         self.assertEqual(
             self._zip_names(form._apply(annexes_by_folder=False)),

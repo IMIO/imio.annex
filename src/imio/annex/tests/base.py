@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 from imio.annex import testing
 from imio.annex.interfaces import IImioAnnexLayer
 from plone import api

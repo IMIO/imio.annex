@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from collective.iconifiedcategory.utils import calculate_category_id
 from collective.quickupload.interfaces import IQuickUploadFileFactory
 from imio.annex.quickupload.quickupload import _check_file_format
@@ -22,7 +21,7 @@ class TestQuickUploadPortletView(ImioAnnexTestCase):
     """@@quick_upload, loaded in the quick upload portlet."""
 
     def setUp(self):
-        super(TestQuickUploadPortletView, self).setUp()
+        super().setUp()
         # a browser request has a session and a user agent
         self.request.set("SESSION", {})
         self.request.environ["HTTP_USER_AGENT"] = FIREFOX
@@ -49,7 +48,7 @@ class TestQuickUploadPortletView(ImioAnnexTestCase):
         view = self.view("annex")
         script = view.script_content()
         self.assertIn(
-            "sendDataAndUpload_{0} = function()".format(view.uploader_id), script
+            f"sendDataAndUpload_{view.uploader_id} = function()", script
         )
         self.assertTrue(
             script.strip().endswith(
@@ -149,7 +148,7 @@ class TestQuickUploadFileView(ImioAnnexTestCase):
         )
         self.assertEqual(
             self.folder.categorized_elements[self.annex.UID()]["category_title"],
-            u"PDF only",
+            "PDF only",
         )
 
     def test_quick_upload_file(self):
@@ -164,12 +163,12 @@ class TestQuickUploadFileView(ImioAnnexTestCase):
         self.assertEqual(annex.file.data, b"Uploaded content")
         self.assertEqual(annex.content_category, calculate_category_id(self.category))
         self.assertEqual(
-            self.folder.categorized_elements[annex.UID()]["category_title"], u"Category"
+            self.folder.categorized_elements[annex.UID()]["category_title"], "Category"
         )
         # the category only accepts PDF files
         self.assertEqual(
             self.upload(calculate_category_id(self.pdf_category), filename="other.txt"),
-            {u"error": u"serverError"},
+            {"error": "serverError"},
         )
         self.assertNotIn("other.txt", self.folder)
         result = self.upload(
@@ -185,7 +184,7 @@ class TestQuickUploadFileView(ImioAnnexTestCase):
         # same file name
         self.assertEqual(
             self.upload(calculate_category_id(self.category)),
-            {u"error": u"serverErrorAlreadyExists"},
+            {"error": "serverErrorAlreadyExists"},
         )
 
 
@@ -228,29 +227,29 @@ class TestImioAnnexQuickUploadCapableFileFactory(ImioAnnexTestCase):
         self.assertIsInstance(factory, ImioAnnexQuickUploadCapableFileFactory)
         # title computed from the file name
         result = factory(
-            "my_new-file.txt", u"", u"Description", "text/plain", b"Data", "annex"
+            "my_new-file.txt", "", "Description", "text/plain", b"Data", "annex"
         )
-        self.assertEqual(result["error"], u"")
+        self.assertEqual(result["error"], "")
         annex = result["success"]
         self.assertEqual(annex.getId(), "my-new-file.txt")
         self.assertEqual(annex.Title(), "my new file")
         self.assertEqual(annex.Description(), "Description")
         self.assertEqual(annex.file.data, b"Data")
-        self.assertEqual(annex.file.filename, u"my_new-file.txt")
+        self.assertEqual(annex.file.filename, "my_new-file.txt")
         # same file name: new id
         result = factory(
-            "my_new-file.txt", u"Title", u"", "text/plain", b"Data", "annex"
+            "my_new-file.txt", "Title", "", "text/plain", b"Data", "annex"
         )
         self.assertNotEqual(result["success"].getId(), "my-new-file.txt")
         self.assertEqual(result["success"].Title(), "Title")
         # errors
         self.assertEqual(
-            factory("file.txt", u"", u"", "text/plain", b"Data", "unknown"),
-            {"success": None, "error": u"serverErrorDisallowedType"},
+            factory("file.txt", "", "", "text/plain", b"Data", "unknown"),
+            {"success": None, "error": "serverErrorDisallowedType"},
         )
         # no permission: the Dexterity container raises zExceptions.Unauthorized
         logout()
         self.assertEqual(
-            factory("file.txt", u"", u"", "text/plain", b"Data", "annex"),
-            {"success": None, "error": u"serverErrorNoPermission"},
+            factory("file.txt", "", "", "text/plain", b"Data", "annex"),
+            {"success": None, "error": "serverErrorNoPermission"},
         )

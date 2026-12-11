@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Setup tests for this package."""
 from imio.annex.interfaces import IImioAnnexLayer
 from imio.annex.setuphandlers import HiddenProfiles
@@ -24,7 +23,7 @@ class TestSetup(ImioAnnexTestCase):
     """Test that imio.annex is properly installed."""
 
     def setUp(self):
-        super(TestSetup, self).setUp()
+        super().setUp()
         self.installer = get_installer(self.portal, self.request)
 
     def test_product_installed(self):
@@ -57,7 +56,7 @@ class TestSetup(ImioAnnexTestCase):
                 "collective.dms.scanbehavior.behaviors.IScanFields",
             ),
         )
-        actions = dict((action.id, action) for action in fti.listActions())
+        actions = {action.id: action for action in fti.listActions()}
         # no "view_preview" action: collective.documentviewer is replaced on Plone 6
         self.assertEqual(sorted(actions), ["download", "edit", "view", "view_element"])
         self.assertEqual(actions["view_element"].permissions, ("Manage portal",))
@@ -125,22 +124,22 @@ class TestSetup(ImioAnnexTestCase):
     def test_translations(self):
         """French translations shipped by imio.annex, also for other domains."""
         self.assertEqual(
-            translate(u"Annex", domain="imio.annex", target_language="fr"), u"Annexe"
+            translate("Annex", domain="imio.annex", target_language="fr"), "Annexe"
         )
         self.assertEqual(
-            translate(u"View element", domain="plone", target_language="fr"),
-            u"Voir l'élément",
+            translate("View element", domain="plone", target_language="fr"),
+            "Voir l'élément",
         )
         self.assertEqual(
-            translate(u"View preview", domain="plone", target_language="fr"),
-            u"Voir la prévisualisation",
+            translate("View preview", domain="plone", target_language="fr"),
+            "Voir la prévisualisation",
         )
         self.assertTrue(
             translate(
-                u"Server error, please contact support and/or try again.",
+                "Server error, please contact support and/or try again.",
                 domain="collective.quickupload",
                 target_language="fr",
-            ).startswith(u"Une erreur est survenue")
+            ).startswith("Une erreur est survenue")
         )
 
 

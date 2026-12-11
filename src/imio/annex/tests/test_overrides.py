@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from imio.annex.testing import ImioAnnexTestCase
 from plone import api
 
@@ -12,7 +11,7 @@ class TestOverrides(ImioAnnexTestCase):
             container=self.category,
             type="ContentSubcategory",
             id="subcategory",
-            title=u"Subcategory",
+            title="Subcategory",
         )
         config = self.portal["config"]
         group = config["group"]
@@ -25,7 +24,7 @@ class TestOverrides(ImioAnnexTestCase):
             view = obj.restrictedTraverse("@@view")
             self.assertTrue(
                 view.index.filename.endswith(
-                    "imio/helpers/browser/{0}".format(template)
+                    f"imio/helpers/browser/{template}"
                 ),
                 obj,
             )

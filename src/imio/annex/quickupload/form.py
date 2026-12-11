@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 imio.annex
 ----------
@@ -22,24 +21,24 @@ from zope.interface import Interface
 class IQuickUpload(Interface):
 
     title = schema.TextLine(
-        title=u"Title",
+        title="Title",
         required=True,
     )
 
     content_category = schema.Choice(
-        title=ICMF(u"Category"),
+        title=ICMF("Category"),
         source="collective.iconifiedcategory.categories",
         required=True,
     )
 
     default_titles = schema.Choice(
-        title=ICMF(u"Default title"),
+        title=ICMF("Default title"),
         vocabulary="collective.iconifiedcategory.category_titles",
         required=False,
     )
 
     description = schema.Text(
-        title=u"Description",
+        title="Description",
         required=False,
     )
 
@@ -60,7 +59,7 @@ class QuickUploadForm(Form):
         return utils.is_iconified_categorized(self.typeupload)
 
     def update(self):
-        super(QuickUploadForm, self).update()
+        super().update()
         if self.is_iconified_categorized is False:
             del self.widgets["content_category"]
             del self.widgets["default_titles"]
@@ -70,4 +69,4 @@ class QuickUploadFormView(FormWrapper):
     form = QuickUploadForm
 
     def update(self):
-        super(QuickUploadFormView, self).update()
+        super().update()
