@@ -134,9 +134,9 @@ class ImioAnnexLayer(PloneSandboxLayer):
         )
         with open(ICON_PATH, "rb") as icon:
             icon_data = icon.read()
-        for category_id, title, only_pdf in (
-            ("category", "Category", False),
-            ("pdf-category", "PDF only", True),
+        for category_id, title, accepted_formats in (
+            ("category", "Category", []),
+            ("pdf-category", "PDF only", ["pdf"]),
         ):
             api.content.create(
                 container=group,
@@ -145,7 +145,7 @@ class ImioAnnexLayer(PloneSandboxLayer):
                 title=title,
                 predefined_title=title,
                 icon=NamedBlobImage(data=icon_data, filename="icon.png"),
-                only_pdf=only_pdf,
+                accepted_formats=accepted_formats,
             )
         # a folder holding 2 annexes
         folder = api.content.create(

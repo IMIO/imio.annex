@@ -63,7 +63,7 @@ Modal element
     [Documentation]  Locator of the element with this id inside the modal
     ...              (an argument starting with # would be a robot comment)
     [Arguments]  ${id}
-    [Return]  ${MODAL} [id="${id}"]
+    RETURN  ${MODAL} [id="${id}"]
 
 Save the modal
     Click button  css=.modal-footer #form-buttons-save
@@ -102,7 +102,7 @@ The content action links to
 Action link href
     [Documentation]  XPath condition on the href of an action link to this URL
     [Arguments]  ${url}
-    [Return]  (@href="${url}" or starts-with(@href, "${url}?_authenticator="))
+    RETURN  (@href="${url}" or starts-with(@href, "${url}?_authenticator="))
 
 Location should be
     [Documentation]  Selenium2Library keyword, ignoring the authenticator of the action URLs
@@ -116,7 +116,7 @@ URL without the authenticator
     ...              (plone.app.contentmenu, imio.actionspanel), always last
     [Arguments]  ${url}
     ${url} =  Evaluate  $url.split('_authenticator=')[0].rstrip('?&')
-    [Return]  ${url}
+    RETURN  ${url}
 
 Click the add menu item
     [Documentation]  Item of the add menu, by portal type
