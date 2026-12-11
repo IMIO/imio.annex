@@ -61,3 +61,36 @@ PloneQuickUpload.extendCategories = function() {
   });
   return false;
 };
+
+// orderable checkbox widget (imio.annex.widgets.checkbox): after a drag and drop (pat-sortable "drop"),
+// the options keep alternating "odd"/"even" CSS classes, first option is "odd"
+window.imioAnnexOrderableStripes = function ($item) {
+    var options = $item.closest('span.options').children('span.option');
+    options.each(function (index) {
+        this.classList.remove('odd', 'even');
+        this.classList.add(index % 2 ? 'even' : 'odd');
+    });
+};
+
+// orderable checkbox widget (imio.annex.widgets.checkbox): the "toggle-all" checkbox
+// selects/unselects the enabled options only, it is checked when every enabled option is checked
+document.addEventListener('change', function (event) {
+    var target = event.target;
+    var widget = target.closest && target.closest('div.orderable_checkbox_widget');
+    if (!widget || target.type !== 'checkbox') {
+        return;
+    }
+    var options = widget.querySelectorAll('span.option input[type=checkbox]:not(:disabled)');
+    if (target.classList.contains('toggle-all')) {
+        options.forEach(function (option) {
+            option.checked = target.checked;
+        });
+    } else {
+        var toggle = widget.querySelector('input.toggle-all');
+        if (toggle) {
+            toggle.checked = options.length > 0 && Array.prototype.every.call(options, function (option) {
+                return option.checked;
+            });
+        }
+    }
+});

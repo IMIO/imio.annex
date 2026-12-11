@@ -1,4 +1,3 @@
-from plone import api
 from z3c.form.browser.checkbox import CheckBoxWidget
 from z3c.form.interfaces import ICheckBoxWidget
 from z3c.form.interfaces import IFieldWidget
@@ -21,11 +20,6 @@ class OrderableCheckBoxWidget(CheckBoxWidget):
     a "select all" checkbox and optionally drag and drop sorting."""
 
     sortable = False
-
-    @property
-    def portal_url(self):
-        """ """
-        return api.portal.get().absolute_url()
 
     @property
     def items(self):
