@@ -23,7 +23,7 @@ A file to upload
     [Documentation]  Path of a new file of the robot output directory
     [Arguments]  ${filename}  ${content}=%PDF-1.4
     Create file  ${OUTPUT DIR}${/}${filename}  ${content}
-    [Return]  ${OUTPUT DIR}${/}${filename}
+    RETURN  ${OUTPUT DIR}${/}${filename}
 
 Open the annexes tab
     [Arguments]  ${url}
@@ -34,7 +34,7 @@ Open the annexes tab
 The annex row
     [Documentation]  Locator of the row of the annexes tab showing this title
     [Arguments]  ${title}
-    [Return]  xpath=${ANNEXES_TABLE}//tr[.//span[@class="pretty_link_content"][normalize-space()="${title}"]]
+    RETURN  xpath=${ANNEXES_TABLE}//tr[.//span[@class="pretty_link_content"][normalize-space()="${title}"]]
 
 # Quick upload
 
@@ -52,7 +52,7 @@ Choose the file to upload
 The uploaded file form
     [Documentation]  Css locator of the form loaded for the uploaded file at this position (from 1)
     [Arguments]  ${position}
-    [Return]  css=.quick-uploader .qq-upload-list li:nth-child(${position}) form
+    RETURN  css=.quick-uploader .qq-upload-list li:nth-child(${position}) form
 
 The uploaded file form is loaded
     [Arguments]  ${position}  ${filename}

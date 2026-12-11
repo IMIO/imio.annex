@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from collective.iconifiedcategory.utils import calculate_category_id
 from collective.quickupload.interfaces import IQuickUploadFileFactory
-from imio.annex.quickupload.quickupload import _check_validateFileIsPDF
+from imio.annex.quickupload.quickupload import _check_file_format
 from imio.annex.quickupload.quickupload import ImioAnnexQuickUploadCapableFileFactory
 from imio.annex.quickupload.quickupload import QuickUploadFileInit
 from imio.annex.quickupload.quickupload import QuickUploadFileView
@@ -178,22 +178,22 @@ class TestQuickUploadFileView(ImioAnnexTestCase):
 
 
 class TestQuickupload(ImioAnnexTestCase):
-    def test__check_validateFileIsPDF(self):
+    def test__check_file_format(self):
         self.request.form["content_category"] = calculate_category_id(self.pdf_category)
         self.assertRaises(
             Invalid,
-            _check_validateFileIsPDF,
+            _check_file_format,
             self.folder,
             self.request,
             "annex",
             "text/plain",
         )
-        _check_validateFileIsPDF(self.folder, self.request, "annex", "application/pdf")
-        _check_validateFileIsPDF(self.folder, self.request, "File", "text/plain")
+        _check_file_format(self.folder, self.request, "annex", "application/pdf")
+        _check_file_format(self.folder, self.request, "File", "text/plain")
         self.request.form["content_category"] = calculate_category_id(self.category)
-        _check_validateFileIsPDF(self.folder, self.request, "annex", "text/plain")
+        _check_file_format(self.folder, self.request, "annex", "text/plain")
         # annexDecision (Products.PloneMeeting) flags the request while validating
-        _check_validateFileIsPDF(
+        _check_file_format(
             self.folder, self.request, "annexDecision", "text/plain"
         )
         self.assertFalse(self.request.get("force_use_item_decision_annexes_group"))
@@ -201,7 +201,7 @@ class TestQuickupload(ImioAnnexTestCase):
         self.request.form["content_category"] = calculate_category_id(self.pdf_category)
         self.assertRaises(
             Invalid,
-            _check_validateFileIsPDF,
+            _check_file_format,
             self.folder,
             self.request,
             "annexDecision",
