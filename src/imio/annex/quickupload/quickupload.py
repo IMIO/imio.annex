@@ -24,10 +24,10 @@ from collective.quickupload.interfaces import IQuickUploadFileFactory
 from collective.quickupload.interfaces import IQuickUploadFileSetter
 from collective.quickupload.interfaces import IQuickUploadFileUpdater
 from imio.annex.quickupload import utils
+from plone import api
 from plone.i18n.normalizer.interfaces import IUserPreferredFileNameNormalizer
 from plone.uuid.interfaces import IUUID
 from Products.CMFCore.permissions import ModifyPortalContent
-from Products.CMFCore.utils import getToolByName
 from Products.Five.browser.pagetemplatefile import ViewPageTemplateFile
 from urllib.parse import unquote
 from z3c.form.validator import Data
@@ -172,7 +172,7 @@ class QuickUploadFileView(QuickUploadFile):
             newid in context or file_name in context
         ) and not self.qup_prefs.object_unique_id:
             updated_object = context.get(newid, False) or context[file_name]
-            mtool = getToolByName(context, "portal_membership")
+            mtool = api.portal.get_tool("portal_membership")
             override_setting = self.qup_prefs.object_override
             if override_setting and mtool.checkPermission(
                 ModifyPortalContent, updated_object
@@ -200,7 +200,7 @@ class QuickUploadFileView(QuickUploadFile):
             title = newid
 
         if not portal_type:
-            ctr = getToolByName(context, "content_type_registry")
+            ctr = api.portal.get_tool("content_type_registry")
             portal_type = (
                 ctr.findTypeName(file_name.lower(), content_type, "") or "File"
             )

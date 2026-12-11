@@ -5,7 +5,7 @@ from collective.iconifiedcategory.utils import get_categorized_elements
 from collective.iconifiedcategory.utils import render_filesize
 from imio.helpers.content import get_vocab
 from plone import api
-from Products.CMFPlone.utils import safe_unicode
+from plone.base.utils import safe_text
 from zope.i18n import translate
 from zope.interface import implementer
 from zope.schema.interfaces import IVocabularyFactory
@@ -60,7 +60,7 @@ class ContainedAnnexesVocabulary(object):
             if include_parent_title:
                 parent_title = (
                     '<span class="contained_annex_parent_title">{0}</span><br>'.format(
-                        html.escape(safe_unicode(context.Title(**title_kwargs)), True)
+                        html.escape(safe_text(context.Title(**title_kwargs)), True)
                     )
                 )
                 arrow = '<span class="titleVisualPadding">➔ </span>'
@@ -72,14 +72,14 @@ class ContainedAnnexesVocabulary(object):
                     'width="16px" height="16px"> {3}{4}. {5}'.format(
                         portal_url,
                         annex_info["icon_url"],
-                        html.escape(safe_unicode(annex_info["category_title"]), True),
+                        html.escape(safe_text(annex_info["category_title"]), True),
                         (
                             self._portal_type_title(context, annex_info)
                             if include_portal_type
                             else ""
                         ),
                         str(i),
-                        html.escape(safe_unicode(annex_info["title"]), True),
+                        html.escape(safe_text(annex_info["title"]), True),
                     )
                 )
                 i += 1
@@ -91,7 +91,7 @@ class ContainedAnnexesVocabulary(object):
                     annex_info[token_value], annex_info[token_value], term_title
                 )
                 term.description = html.escape(
-                    safe_unicode(annex_info["description"]), True
+                    safe_text(annex_info["description"]), True
                 ).replace("\n", "<br>")
                 # check if need to disable term, this may complete term.title
                 self._check_disable_term(context, annex_info, categories_vocab, term)
