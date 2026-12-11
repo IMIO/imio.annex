@@ -23,7 +23,6 @@ from zope.traversing.interfaces import BeforeTraverseEvent
 
 import imio.annex
 import os
-import sys
 import unittest
 
 
@@ -35,29 +34,6 @@ MEMBER_PASSWORD = "member123"
 ICON_PATH = os.path.join(
     os.path.dirname(imio.annex.__file__), "browser", "static", "view_element.png"
 )
-
-
-def _fix_namespace_paths():
-    """Extend pkg_resources namespace package paths to include wheel-based packages.
-
-    When pkg_resources.declare_namespace is called for a namespace like 'zope',
-    it takes over __path__ management but only discovers eggs with
-    namespace_packages.txt. New-style wheel packages that rely on implicit
-    namespace packages (PEP 420) are excluded, causing ImportError.
-
-    This extends the __path__ for all registered namespace packages in sys.modules
-    so both old-style and new-style packages are found. Handles multi-level
-    namespaces like collective.z3cform by walking sys.modules recursively.
-    """
-    # Collect all already-imported namespace packages and extend their __path__
-    for mod_name, mod in list(sys.modules.items()):
-        if mod is None or not hasattr(mod, "__path__"):
-            continue
-        parts = mod_name.split(".")
-        for path_entry in sys.path:
-            ns_path = os.path.join(path_entry, *parts)
-            if os.path.isdir(ns_path) and ns_path not in mod.__path__:
-                mod.__path__.append(ns_path)
 
 
 def _add_sessions(app):
@@ -90,7 +66,6 @@ class ImioAnnexLayer(PloneSandboxLayer):
     defaultBases = (PLONE_APP_CONTENTTYPES_FIXTURE,)
 
     def setUpZope(self, app, configurationContext):
-        _fix_namespace_paths()
         self.loadZCML("testing.zcml", package=imio.annex)
         _add_sessions(app)
 
@@ -172,7 +147,6 @@ class ImioAnnexCategoriesLayer(PloneSandboxLayer):
     defaultBases = (PLONE_APP_CONTENTTYPES_FIXTURE,)
 
     def setUpZope(self, app, configurationContext):
-        _fix_namespace_paths()
         self.loadZCML("testing.zcml", package=imio.annex)
 
     def setUpPloneSite(self, portal):

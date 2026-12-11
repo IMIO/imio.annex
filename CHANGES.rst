@@ -5,6 +5,8 @@ Changelog
 3.0.0 (unreleased)
 ------------------
 
+- Remove the namespace packages workaround from the test layers
+  [laulaz]
 - Fix the behaviours kept from Plone 4 that break
   [laulaz]
 - Remove Python 2 syntax
