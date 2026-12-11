@@ -5,6 +5,8 @@ Changelog
 3.0.0 (unreleased)
 ------------------
 
+- Fix the behaviours kept from Plone 4 that break
+  [laulaz]
 - Remove Python 2 syntax
   [laulaz]
 - Complete the uninstall profile and drop the Plone 4 setup

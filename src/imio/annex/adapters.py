@@ -8,6 +8,9 @@ from zope.i18n import translate
 class AnnexPrettyLinkAdapter(PrettyLinkAdapter):
     """ """
 
+    # computed by _leadingIcons, that is not called when showIcons is False
+    is_preview = False
+
     def _get_url(self):
         """ """
         if self.is_preview:
@@ -22,11 +25,12 @@ class AnnexPrettyLinkAdapter(PrettyLinkAdapter):
         """
         res = []
         parent = self.context.aq_parent
-        element = parent.categorized_elements[self.context.UID()]
+        # None while the annex is not (yet) in the categorized elements of its parent
+        element = parent.categorized_elements.get(self.context.UID())
         self.infos = parent.unrestrictedTraverse("@@categorized-childs-infos")
 
         # preview in progress
-        if element["preview_status"] == "in_progress":
+        if element and element["preview_status"] == "in_progress":
             res.append(
                 (
                     "@@iconresolver/hourglass-split",
@@ -44,7 +48,9 @@ class AnnexPrettyLinkAdapter(PrettyLinkAdapter):
         res.append((category_url, category.title))
 
         # is a preview, store is_preview as it is reused in _get_url
-        self.is_preview = HAS_DOCUMENTVIEWER and self.infos.show_preview(element)
+        self.is_preview = bool(
+            HAS_DOCUMENTVIEWER and element and self.infos.show_preview(element)
+        )
         if self.is_preview:
             res.append(
                 (
