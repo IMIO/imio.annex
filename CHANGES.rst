@@ -5,6 +5,8 @@ Changelog
 3.0.0 (unreleased)
 ------------------
 
+- Use Plone 6 pattern and improved JS in the orderable checkbox widget
+  [laulaz]
 - Remove the namespace packages workaround from the test layers
   [laulaz]
 - Fix the behaviours kept from Plone 4 that break

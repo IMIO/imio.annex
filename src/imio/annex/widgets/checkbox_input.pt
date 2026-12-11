@@ -5,6 +5,8 @@
                  items python:list(items);
                  single_checkbox python:len(items) == 1"
      i18n:domain="imio.annex">
+<tal:comment replace="nothing">the "toggle-all" checkbox selects/unselects the enabled options
+(quickupload/static/helpers.js), it is checked when every enabled option is checked</tal:comment>
 <div class="orderable_checkbox_widget">
 <tal:comment replace="nothing">XXX added "None." when nothing to select</tal:comment>
 <span class="discreet" tal:condition="not:items" i18n:translate="checkbox_widget_no_values">None.</span>
@@ -13,28 +15,25 @@
       tal:condition="python:len(items) > 0">
  <tal:comment replace="nothing">XXX added Select all/unselect all input</tal:comment>
  <div class="checkbox_widget_select_all" i18n:domain="collective.eeafaceted.z3ctable">
- <input class="noborder"
+ <input class="noborder toggle-all"
         type="checkbox"
-        src="select_all_icon.gif"
-        name="selectButton"
         id="selectButton"
         title="Select/Unselect all"
-        alt="Select/Unselect all"
-        tal:define="initialState python: len(view.value) and 1;"
-        tal:attributes="checked initialState;
-                        src string:${view/portal_url}/select_all_icon.gif;
-                        onClick string:toggleSelect(this,'${view/name}:list', initialState=${initialState});
-                        id string:selectButton-${view/id};
-                        name string:selectButton-${view/id};"
-        i18n:attributes="title select_unselect_items; alt select_unselect_items;" />
+        tal:define="enabled python:[item for item in items if not item['disabled']]"
+        tal:attributes="id string:selectButton-${view/id};
+                        checked python:enabled and all(item['checked'] for item in enabled) or None;
+                        disabled python:not enabled or None;"
+        i18n:attributes="title select_unselect_items;" />
  <label for="selectButton"
         tal:attributes="for string:selectButton-${view/id};">
   <span class="label" i18n:translate="select_unselect_items">Select/Unselect all</span>
  </label>
  </div>
- <span class="options">
+ <span class="options"
+       tal:attributes="class python:view.sortable and 'options pat-sortable' or 'options';
+                       data-pat-sortable python:view.sortable and 'selector: span.option;; drop: imioAnnexOrderableStripes' or None">
   <tal:comment replace="nothing">XXX added odd/even CSS class, first option is "odd",
-  updated after a drag and drop when sortable</tal:comment>
+  updated after a drag and drop (pat-sortable) by imioAnnexOrderableStripes (quickupload/static/helpers.js)</tal:comment>
   <tal:option repeat="item items">
   <span class="option"
         tal:define="oddrow repeat/item/odd"
@@ -113,17 +112,5 @@
 </span>
 <input name="field-empty-marker" type="hidden" value="1"
        tal:attributes="name string:${view/name}-empty-marker" />
-<script type="text/javascript" tal:condition="python: view.sortable">
-    $(document).ready(function() {
-        // initialize drag and drop, keep odd/even CSS classes coherent after sorting
-        $('span.options').sortable({
-            update: function(event, ui) {
-                $(this).children('span.option').each(function(index) {
-                    $(this).removeClass('odd even').addClass(index % 2 ? 'even' : 'odd');
-                });
-            }
-        });
-    });
-</script>
 </div>
 </html>
