@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from collective.eeafaceted.z3ctable.columns import ElementNumberColumn
 from collective.iconifiedcategory.browser.tabview import (
     AuthorColumn as IconifiedAuthorColumn,
@@ -41,38 +40,38 @@ class TestPrettyLinkColumn(ColumnsTestCase):
         pretty_link.css_id = get_annex_anchor(self.annex.UID())
         self.assertEqual(
             column.renderCell(annex_item),
-            pretty_link.getLink() + u'<p class="discreet"></p>'
-            u'<div class="discreet"><label class="horizontal">File</label>'
-            u'<div class="type-text-widget">annex.txt</div></div>',
+            pretty_link.getLink() + '<p class="discreet"></p>'
+            '<div class="discreet"><label class="horizontal">File</label>'
+            '<div class="type-text-widget">annex.txt</div></div>',
         )
-        self.assertIn(u"target='_blank'", column.renderCell(annex_item))
+        self.assertIn("target='_blank'", column.renderCell(annex_item))
         # description, filename and scan_id are escaped
-        self.annex_2.description = u"Déjà <b>\nvu & co"
-        self.annex_2.file = annex_file(filename=u"<annex>.txt")
-        self.annex_2.scan_id = u"<IMIO>"
+        self.annex_2.description = "Déjà <b>\nvu & co"
+        self.annex_2.file = annex_file(filename="<annex>.txt")
+        self.annex_2.scan_id = "<IMIO>"
         pretty_link = IPrettyLink(self.annex_2)
         pretty_link.target = "_blank"
         pretty_link.css_id = get_annex_anchor(self.annex_2.UID())
         self.assertEqual(
             column.renderCell(annex_2_item),
-            pretty_link.getLink() + u'<p class="discreet"></p>'
-            u'<p class="discreet">Déjà &lt;b&gt;<br/>vu &amp; co</p>'
-            u'<div class="discreet"><label class="horizontal">File</label>'
-            u'<div class="type-text-widget">&lt;annex&gt;.txt</div></div>'
-            u'<div class="discreet"><label class="horizontal">scan_id</label>'
-            u'<div class="type-textarea-widget">&lt;IMIO&gt;</div></div>',
+            pretty_link.getLink() + '<p class="discreet"></p>'
+            '<p class="discreet">Déjà &lt;b&gt;<br/>vu &amp; co</p>'
+            '<div class="discreet"><label class="horizontal">File</label>'
+            '<div class="type-text-widget">&lt;annex&gt;.txt</div></div>'
+            '<div class="discreet"><label class="horizontal">scan_id</label>'
+            '<div class="type-textarea-widget">&lt;IMIO&gt;</div></div>',
         )
 
     def test_getPrettyLink_anchor(self):
         """The link to the annex has an id, an url ending with "#<anchor>" points to it."""
         column = self.column(self.table(), "title-column")
         self.assertIn(
-            u"<a class='pretty_link' id='annex-{0}' ".format(self.annex.UID()),
+            f"<a class='pretty_link' id='annex-{self.annex.UID()}' ",
             column.getPrettyLink(self.annex),
         )
         # the id of the next annex is its own
         self.assertIn(
-            u"<a class='pretty_link' id='annex-{0}' ".format(self.annex_2.UID()),
+            f"<a class='pretty_link' id='annex-{self.annex_2.UID()}' ",
             column.getPrettyLink(self.annex_2),
         )
 
@@ -84,7 +83,7 @@ class TestAuthorColumn(ColumnsTestCase):
         self.assertIsInstance(column, AuthorColumn)
         self.assertEqual(column.header, IconifiedAuthorColumn.header)
         self.assertEqual(column.weight, IconifiedAuthorColumn.weight)
-        self.assertEqual(column.renderCell(table.values[0]), u"test_user_1_")
+        self.assertEqual(column.renderCell(table.values[0]), "test_user_1_")
 
 
 class TestActionsColumn(ColumnsTestCase):
@@ -108,20 +107,20 @@ class TestActionsColumn(ColumnsTestCase):
         )
         rendered = column.renderCell(table.values[0])
         self.assertIn(
-            u"http://nohost/plone/folder/annex/@@contenthistorypopup", rendered
+            "http://nohost/plone/folder/annex/@@contenthistorypopup", rendered
         )
-        self.assertIn(u"/arrow-down.svg", rendered)
-        self.assertNotIn(u"/arrow-up.svg", rendered)
-        self.assertIn(u"/arrow-up.svg", column.renderCell(table.values[1]))
+        self.assertIn("/arrow-down.svg", rendered)
+        self.assertNotIn("/arrow-up.svg", rendered)
+        self.assertIn("/arrow-up.svg", column.renderCell(table.values[1]))
         # no arrows when the categorized elements are sorted
         api.portal.set_registry_record(
             "sort_categorized_tab", True, interface=IIconifiedCategorySettings
         )
         rendered = column.renderCell(table.values[0])
         self.assertIn(
-            u"http://nohost/plone/folder/annex/@@contenthistorypopup", rendered
+            "http://nohost/plone/folder/annex/@@contenthistorypopup", rendered
         )
-        self.assertNotIn(u"/arrow-down.svg", rendered)
+        self.assertNotIn("/arrow-down.svg", rendered)
 
 
 class TestElementNumberColumn(ColumnsTestCase):

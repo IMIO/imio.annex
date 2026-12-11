@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from collective.dms.scanbehavior.behaviors.behaviors import IScanFields
 from imio.annex.behaviors import IScanFieldsHiddenToSignAndSigned
 from imio.annex.testing import ImioAnnexTestCase

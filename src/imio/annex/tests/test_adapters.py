@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from collective.iconifiedcategory.utils import get_category_icon_url
 from imio.annex.adapters import AnnexPrettyLinkAdapter
 from imio.annex.testing import ImioAnnexTestCase
@@ -15,7 +14,7 @@ class TestAnnexPrettyLinkAdapter(ImioAnnexTestCase):
         adapter._leadingIcons()
         self.assertFalse(adapter.is_preview)
         self.assertEqual(
-            adapter._get_url(), u"http://nohost/plone/folder/annex/@@download"
+            adapter._get_url(), "http://nohost/plone/folder/annex/@@download"
         )
         # Plone 4 behaviour: is_preview is computed by _leadingIcons, a link without icons breaks
         adapter = IPrettyLink(self.annex)
@@ -24,16 +23,16 @@ class TestAnnexPrettyLinkAdapter(ImioAnnexTestCase):
 
     def test__leadingIcons(self):
         icon_url = get_category_icon_url(self.category)
-        self.assertTrue(icon_url.startswith(u"config/group/category/@@images/"))
+        self.assertTrue(icon_url.startswith("config/group/category/@@images/"))
         self.assertEqual(
-            IPrettyLink(self.annex)._leadingIcons(), [(icon_url, u"Category")]
+            IPrettyLink(self.annex)._leadingIcons(), [(icon_url, "Category")]
         )
         self.assertEqual(
             IPrettyLink(self.annex).getLink(),
-            u"<a class='pretty_link' title='Annex' href='http://nohost/plone/folder/annex/@@download' "
-            u"target='_self'><span class='pretty_link_icons'><img title='Category' "
-            u"src='http://nohost/plone/{0}' style=\"width: 16px; height: 16px;\" /></span>"
-            u"<span class='pretty_link_content'>Annex</span></a>".format(icon_url),
+            "<a class='pretty_link' title='Annex' href='http://nohost/plone/folder/annex/@@download' "
+            "target='_self'><span class='pretty_link_icons'><img title='Category' "
+            "src='http://nohost/plone/{}' style=\"width: 16px; height: 16px;\" /></span>"
+            "<span class='pretty_link_content'>Annex</span></a>".format(icon_url),
         )
         # conversion in progress (status stored by a viewer): spinner of the iconresolver
         self.folder.categorized_elements[self.annex.UID()][

@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 from collective.iconifiedcategory.utils import get_category_icon_url
 from collective.iconifiedcategory.utils import get_category_object
 from imio.annex import HAS_DOCUMENTVIEWER
@@ -14,9 +12,9 @@ class AnnexPrettyLinkAdapter(PrettyLinkAdapter):
         """ """
         if self.is_preview:
             url = self.context.absolute_url()
-            return u"{0}/documentviewer#document/#/p1".format(url)
+            return f"{url}/documentviewer#document/#/p1"
         else:
-            return super(AnnexPrettyLinkAdapter, self)._get_url()
+            return super()._get_url()
 
     def _leadingIcons(self):
         """

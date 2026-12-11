@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 from imio.annex.tests.base import BaseTestCase
 from imio.helpers.testing import testing_logger
 from plone import api
@@ -26,7 +24,7 @@ class TestPatch(BaseTestCase):
         # create elements in a new folder as adding an element to a folder
         # takes longer when the folder already holds many categorized elements
         self.folder = api.content.create(
-            container=self.portal, type="Folder", title="Folder {0}".format(portal_type)
+            container=self.portal, type="Folder", title=f"Folder {portal_type}"
         )
         # durations of every catalog_object call
         catalogued = []
@@ -43,7 +41,7 @@ class TestPatch(BaseTestCase):
         try:
             start = default_timer()
             for i in range(number):
-                title = "{0} {1}".format(portal_type, i)
+                title = f"{portal_type} {i}"
                 # use a txt file so the measure is not spoiled by the PDF preview conversion
                 if portal_type == "annex":
                     self._add_annex(title=title, annex_file=self.file_txt)

@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 from imio.annex.tests.base import BaseTestCase
 from plone import api
 
@@ -10,7 +8,7 @@ class TestOrderableCheckBoxWidget(BaseTestCase):
     """Test imio.annex.widgets.checkbox.OrderableCheckBoxWidget."""
 
     def setUp(self):
-        super(TestOrderableCheckBoxWidget, self).setUp()
+        super().setUp()
         self._add_annex(title="PDF annex")
         self._add_annex(title="Text annex", annex_file=self.file_txt)
         form = self.folder.restrictedTraverse("@@export-pdf-form")

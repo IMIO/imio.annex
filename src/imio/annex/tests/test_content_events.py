@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from collective.iconifiedcategory.utils import calculate_category_id
 from imio.annex.events import ConversionReallyFinishedEvent
 from imio.annex.events import ConversionStartedEvent
@@ -14,7 +13,7 @@ class TestContentEvents(ImioAnnexTestCase):
     """annex_file_changed reads the documentviewer settings: test_documentviewer."""
 
     def setUp(self):
-        super(TestContentEvents, self).setUp()
+        super().setUp()
         self.file_changed_events = []
         # registered in the site manager of the portal: its lookup cache is not reset when the global
         # registry of the test layer changes
@@ -31,7 +30,7 @@ class TestContentEvents(ImioAnnexTestCase):
             container=self.folder,
             type="annex",
             id="annex-3",
-            title=u"Annex 3",
+            title="Annex 3",
             file=annex_file(),
             content_category=calculate_category_id(self.category),
         )
@@ -44,18 +43,18 @@ class TestContentEvents(ImioAnnexTestCase):
         notify(ObjectModifiedEvent(self.annex))
         self.assertEqual(self.file_changed_events, [])
         # a new file (blob not committed yet)
-        self.annex.file = annex_file(data=b"New content", filename=u"new.txt")
+        self.annex.file = annex_file(data=b"New content", filename="new.txt")
         notify(ObjectModifiedEvent(self.annex))
         self.assertEqual(len(self.file_changed_events), 1)
-        self.assertEqual(self.file_changed_events[0].file.filename, u"new.txt")
+        self.assertEqual(self.file_changed_events[0].file.filename, "new.txt")
 
     def test_annex_conversion_started(self):
         uid = self.annex.UID()
-        self.annex.title = u"Changed without event"
-        self.assertEqual(self.folder.categorized_elements[uid]["title"], u"Annex")
+        self.annex.title = "Changed without event"
+        self.assertEqual(self.folder.categorized_elements[uid]["title"], "Annex")
         notify(ConversionStartedEvent(self.annex))
         self.assertEqual(
-            self.folder.categorized_elements[uid]["title"], u"Changed without event"
+            self.folder.categorized_elements[uid]["title"], "Changed without event"
         )
         # not categorized: nothing done
         self.uncategorize(self.annex)
@@ -64,10 +63,10 @@ class TestContentEvents(ImioAnnexTestCase):
 
     def test_annex_conversion_really_finished(self):
         uid = self.annex.UID()
-        self.annex.title = u"Changed without event"
+        self.annex.title = "Changed without event"
         notify(ConversionReallyFinishedEvent(self.annex))
         self.assertEqual(
-            self.folder.categorized_elements[uid]["title"], u"Changed without event"
+            self.folder.categorized_elements[uid]["title"], "Changed without event"
         )
         # not categorized: nothing done
         self.uncategorize(self.annex)

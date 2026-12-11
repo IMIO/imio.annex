@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from imio.annex.events import AnnexFileChangedEvent
 from imio.annex.events import ConversionReallyFinishedEvent
 from imio.annex.events import ConversionStartedEvent

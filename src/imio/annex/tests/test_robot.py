@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Robot suites of tests/robot, run with the layer of their file name."""
 from ..testing import ACCEPTANCE
 from plone.testing import layered

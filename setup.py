@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Installer for the imio.annex package."""
 
 from setuptools import find_packages

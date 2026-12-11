@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 imio.annex
 ----------
@@ -26,17 +25,17 @@ class IAnnex(model.Schema, IFile):
     """Schema for Annex content type"""
 
     title = schema.TextLine(
-        title=_PMF(u"label_title", default=u"Title"),
+        title=_PMF("label_title", default="Title"),
         required=False,
     )
 
     description = schema.Text(
-        title=_PMF(u"label_description", default=u"Summary"),
+        title=_PMF("label_description", default="Summary"),
         description=_PMF(
-            u"help_description", default=u"Used in item listings and search results."
+            "help_description", default="Used in item listings and search results."
         ),
         required=False,
-        missing_value=u"",
+        missing_value="",
     )
 
     form.order_before(description="*")
@@ -48,7 +47,7 @@ class IAnnex(model.Schema, IFile):
 
     model.primary("file")
     file = NamedBlobFile(
-        title=_(u"File"),
+        title=_("File"),
         required=True,
     )
 

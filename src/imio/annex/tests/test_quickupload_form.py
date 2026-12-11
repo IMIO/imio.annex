@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from collective.iconifiedcategory.utils import calculate_category_id
 from imio.annex.quickupload.form import QuickUploadForm
 from imio.annex.quickupload.form import QuickUploadFormView
@@ -47,10 +46,10 @@ class TestQuickUploadFormView(ImioAnnexTestCase):
         self.assertIn('id="form-widgets-title"', rendered)
         self.assertIn('name="form.widgets.content_category"', rendered)
         self.assertIn(
-            'value="{0}"'.format(calculate_category_id(self.category)), rendered
+            f'value="{calculate_category_id(self.category)}"', rendered
         )
         self.assertIn(
-            'value="{0}"'.format(calculate_category_id(self.pdf_category)), rendered
+            f'value="{calculate_category_id(self.pdf_category)}"', rendered
         )
         self.assertIn('id="form-widgets-description"', rendered)
         self.request.form["typeupload"] = "File"

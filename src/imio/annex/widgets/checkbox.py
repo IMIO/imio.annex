@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 from plone import api
 from z3c.form.browser.checkbox import CheckBoxWidget
 from z3c.form.interfaces import ICheckBoxWidget
@@ -32,7 +30,7 @@ class OrderableCheckBoxWidget(CheckBoxWidget):
     @property
     def items(self):
         """Manage disabled/readonly on some items."""
-        items = super(OrderableCheckBoxWidget, self).items
+        items = super().items
         terms = self.terms
         for item in items:
             term = terms.getTermByToken(item["value"])
