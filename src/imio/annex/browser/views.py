@@ -13,8 +13,8 @@ from imio.annex.utils import ExportPDFReadError
 from imio.annex.widgets.checkbox import OrderableCheckBoxFieldWidget
 from io import BytesIO
 from plone import api
+from plone.base.utils import safe_text
 from plone.rfc822.interfaces import IPrimaryFieldInfo
-from Products.CMFPlone.utils import safe_unicode
 from z3c.form import button
 from z3c.form import form as z3c_form
 from z3c.form.browser.radio import RadioFieldWidget
@@ -131,7 +131,7 @@ class ZipAnnexesMixin(MaxTotalSizeMixin):
 
     def _zip_path(self, annex):
         """The path of p_annex in the Zip file."""
-        return safe_unicode(IPrimaryFieldInfo(annex).value.filename)
+        return safe_text(IPrimaryFieldInfo(annex).value.filename)
 
     def _unique_zip_path(self, path, used_paths):
         """Make sure p_path is unique in the Zip file."""
@@ -432,7 +432,7 @@ class DownloadElementsAnnexesBatchActionForm(
         """Make p_name usable as a folder name or filename prefix:
         remove characters not allowed in filenames (like "/" that would
         create a sub folder) and limit the length."""
-        name = " ".join(safe_unicode(name).split())
+        name = " ".join(safe_text(name).split())
         name = re.sub('[\\x00-\\x1f/\\\\:*?"<>|]', "-", name)
         return name[: self.MAX_ZIP_NAME_LENGTH].strip().rstrip(".")
 
@@ -496,7 +496,7 @@ class ExportPDFBatchActionForm(
             '<li><a href="%s" target="_blank">%s</a> : %s</li>'
             % (
                 obj.absolute_url(),
-                escape(safe_unicode(obj.Title()), False),
+                escape(safe_text(obj.Title()), False),
                 translate(reason, context=self.request),
             )
             for obj, reason in excluded
@@ -589,8 +589,8 @@ class ExportPDFBatchActionForm(
                 _(
                     "export_pdf_read_error",
                     mapping={
-                        "annex_title": safe_unicode(annex.Title()),
-                        "obj_title": safe_unicode(
+                        "annex_title": safe_text(annex.Title()),
+                        "obj_title": safe_text(
                             self._error_obj_title(annex.aq_inner.aq_parent)
                         ),
                     },

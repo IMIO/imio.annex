@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Setup tests for this package."""
 from imio.annex.interfaces import IImioAnnexLayer
+from imio.annex.setuphandlers import HiddenProfiles
 from imio.annex.testing import IMIO_ANNEX_INTEGRATION_TESTING
 from imio.annex.testing import ImioAnnexTestCase
 from plone import api
@@ -169,3 +170,28 @@ class TestUninstall(unittest.TestCase):
         registry = getUtility(IRegistry)
         types = registry.get("plone.types_use_view_action_in_listings", ())
         self.assertNotIn("annex", types)
+
+    def test_resources_removed(self):
+        """The imio.annex.base bundle is removed."""
+        registry = getUtility(IRegistry)
+        self.assertFalse(
+            [
+                key
+                for key in registry.records.keys()
+                if key.startswith("plone.bundles/imio.annex.base.")
+            ]
+        )
+
+    def test_annex_type_removed(self):
+        """The annex content type and its workflow binding are removed."""
+        self.assertNotIn("annex", api.portal.get_tool("portal_types").objectIds())
+        wf_tool = api.portal.get_tool("portal_workflow")
+        self.assertNotIn("annex", dict(wf_tool.listChainOverrides()))
+
+
+class TestHiddenProfiles(ImioAnnexTestCase):
+    def test_uninstall_profile_hidden(self):
+        """The uninstall profile is not proposed in the add-ons control panel."""
+        self.assertIn(
+            "imio.annex:uninstall", HiddenProfiles().getNonInstallableProfiles()
+        )

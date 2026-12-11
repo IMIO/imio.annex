@@ -11,7 +11,7 @@
   </record>
 
   <!-- Resource bundle (replaces cssregistry.xml + jsregistry.xml) -->
-  <records interface="Products.CMFPlone.interfaces.IBundleRegistry"
+  <records interface="plone.base.interfaces.IBundleRegistry"
            prefix="plone.bundles/imio.annex.base">
     <value key="enabled">True</value>
     <!-- helpers.js extends PloneQuickUpload of collective.quickupload -->
