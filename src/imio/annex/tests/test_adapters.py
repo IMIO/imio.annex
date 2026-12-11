@@ -16,10 +16,12 @@ class TestAnnexPrettyLinkAdapter(ImioAnnexTestCase):
         self.assertEqual(
             adapter._get_url(), "http://nohost/plone/folder/annex/@@download"
         )
-        # Plone 4 behaviour: is_preview is computed by _leadingIcons, a link without icons breaks
+        # a link without icons (_leadingIcons not called) is not a preview
         adapter = IPrettyLink(self.annex)
         adapter.showIcons = False
-        self.assertRaises(AttributeError, adapter.getLink)
+        self.assertIn(
+            "href='http://nohost/plone/folder/annex/@@download'", adapter.getLink()
+        )
 
     def test__leadingIcons(self):
         icon_url = get_category_icon_url(self.category)
@@ -42,6 +44,8 @@ class TestAnnexPrettyLinkAdapter(ImioAnnexTestCase):
         spinner = IPrettyLink(self.annex)._leadingIcons()[0][0]
         self.assertEqual(spinner, "@@iconresolver/hourglass-split")
         self.assertTrue(api.portal.get_registry_record("plone.icon.hourglass-split"))
-        # Plone 4 behaviour: an annex missing from the categorized elements of its parent breaks
+        # an annex missing from the categorized elements of its parent: category icon only
         self.uncategorize(self.annex)
-        self.assertRaises(KeyError, IPrettyLink(self.annex)._leadingIcons)
+        adapter = IPrettyLink(self.annex)
+        self.assertEqual(adapter._leadingIcons(), [(icon_url, "Category")])
+        self.assertFalse(adapter.is_preview)

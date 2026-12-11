@@ -26,9 +26,9 @@ class TestAnnex(ImioAnnexTestCase):
             self.folder.categorized_elements[self.annex.UID()]["show_preview"], 2
         )
         self.assertTrue(self.annex.show_download())
-        # Plone 4 behaviour: an annex missing from the categorized elements of its parent breaks
+        # an annex missing from the categorized elements of its parent may be downloaded
         self.uncategorize(self.annex)
-        self.assertRaises(KeyError, self.annex.show_download)
+        self.assertTrue(self.annex.show_download())
 
     def test_show_preview(self):
         # a text file is never converted (converted annexes: test_documentviewer)
@@ -37,9 +37,9 @@ class TestAnnex(ImioAnnexTestCase):
             "not_convertable",
         )
         self.assertFalse(self.annex.show_preview())
-        # Plone 4 behaviour: an annex missing from the categorized elements of its parent breaks
+        # an annex missing from the categorized elements of its parent has no preview
         self.uncategorize(self.annex)
-        self.assertRaises(KeyError, self.annex.show_preview)
+        self.assertFalse(self.annex.show_preview())
 
 
 class TestAnnexSchemaPolicy(ImioAnnexTestCase):

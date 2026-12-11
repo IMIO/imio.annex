@@ -64,19 +64,17 @@ class Annex(File):
         """Condition to show the "Download" action."""
         res = True
         parent = self.aq_parent
-        element = parent.categorized_elements[self.UID()]
+        element = parent.categorized_elements.get(self.UID())
         # preview with protected download
-        if element["show_preview"] == 2:
+        if element and element["show_preview"] == 2:
             infos = parent.unrestrictedTraverse("@@categorized-childs-infos")
             res = infos.show_download(element)
         return res
 
     def show_preview(self):
         """Condition to show the "Preview" action."""
-        return (
-            self.aq_parent.categorized_elements[self.UID()]["preview_status"]
-            == "converted"
-        )
+        element = self.aq_parent.categorized_elements.get(self.UID())
+        return bool(element) and element["preview_status"] == "converted"
 
 
 class AnnexSchemaPolicy(DexteritySchemaPolicy):

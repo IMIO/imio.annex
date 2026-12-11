@@ -88,9 +88,11 @@ def _check_file_format(obj, request, portal_type, content_type):
         data.contentType = content_type
         if portal_type == "annexDecision":
             request.set("force_use_item_decision_annexes_group", True)
-        validate_file_format(data)
-        if portal_type == "annexDecision":
-            request.set("force_use_item_decision_annexes_group", False)
+        try:
+            validate_file_format(data)
+        finally:
+            if portal_type == "annexDecision":
+                request.set("force_use_item_decision_annexes_group", False)
 
 
 class QuickUploadFileView(QuickUploadFile):

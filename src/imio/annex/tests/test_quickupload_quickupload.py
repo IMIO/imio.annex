@@ -208,7 +208,7 @@ class TestQuickupload(ImioAnnexTestCase):
             self.folder, self.request, "annexDecision", "text/plain"
         )
         self.assertFalse(self.request.get("force_use_item_decision_annexes_group"))
-        # Plone 4 behaviour: the flag is not reset when the validation fails
+        # the flag is reset, also when the validation fails
         self.request.form["content_category"] = calculate_category_id(self.pdf_category)
         self.assertRaises(
             Invalid,
@@ -218,7 +218,7 @@ class TestQuickupload(ImioAnnexTestCase):
             "annexDecision",
             "text/plain",
         )
-        self.assertTrue(self.request.get("force_use_item_decision_annexes_group"))
+        self.assertFalse(self.request.get("force_use_item_decision_annexes_group"))
 
 
 class TestImioAnnexQuickUploadCapableFileFactory(ImioAnnexTestCase):
