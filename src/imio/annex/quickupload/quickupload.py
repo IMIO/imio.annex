@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 imio.annex
 ----------
@@ -7,7 +6,6 @@ Created by mpeeters
 :license: GPL, see LICENCE.txt for more details.
 """
 
-from AccessControl import Unauthorized
 from Acquisition import aq_inner
 from collective.iconifiedcategory.utils import validate_file_format
 from collective.quickupload import logger
@@ -25,28 +23,19 @@ from collective.quickupload.interfaces import IQuickUploadFileFactory
 from collective.quickupload.interfaces import IQuickUploadFileSetter
 from collective.quickupload.interfaces import IQuickUploadFileUpdater
 from imio.annex.quickupload import utils
+from plone import api
 from plone.i18n.normalizer.interfaces import IUserPreferredFileNameNormalizer
+from plone.uuid.interfaces import IUUID
 from Products.CMFCore.permissions import ModifyPortalContent
-from Products.CMFCore.utils import getToolByName
-from Products.CMFPlone.utils import base_hasattr
 from Products.Five.browser.pagetemplatefile import ViewPageTemplateFile
+from urllib.parse import unquote
 from z3c.form.validator import Data
+from zExceptions import Unauthorized
 from ZODB.POSException import ConflictError
 from zope.event import notify
 from zope.lifecycleevent import ObjectAddedEvent
 
 import json
-import pkg_resources
-import urllib
-
-
-try:
-    pkg_resources.get_distribution("plone.uuid")
-    from plone.uuid.interfaces import IUUID
-
-    HAS_UUID = True
-except pkg_resources.DistributionNotFound:
-    HAS_UUID = False
 
 
 class QuickUploadPortletView(QuickUploadView):
@@ -64,28 +53,28 @@ class QuickUploadPortletView(QuickUploadView):
         return utils.is_iconified_categorized(self.typeupload)
 
     def script_content(self):
-        result = super(QuickUploadPortletView, self).script_content()
+        result = super().script_content()
+        # off: pat-plone-modal (Plone 6) loads the links of the modal in the modal
         return """
-{0}
-jQuery('a#copy_categories').click(PloneQuickUpload.extendCategories);
+{}
+jQuery('a#copy_categories').off('click').click(PloneQuickUpload.extendCategories);
         """.format(
             result
         )
 
 
 class QuickUploadFileInit(QuickUploadInit):
-
     def upload_settings(self):
         # if not in @@finder_upload (adding an image in CKeditor for example)
         # make sure we do not have a mediaupload in the SESSION or it is used
         # to determinate media format (image) and it keeps media if adding an image
         # using CKeditor then adding an annex
         if self.request.get("PUBLISHED").__name__ == "quick_upload":
-            session = self.request.get("SESSION", "")
+            session = self.request.get("SESSION") or {}
             for session_key in ("mediaupload", "typeupload"):
                 if session_key in session.keys():
                     del session[session_key]
-        return super(QuickUploadFileInit, self).upload_settings()
+        return super().upload_settings()
 
 
 def _check_file_format(obj, request, portal_type, content_type):
@@ -99,13 +88,14 @@ def _check_file_format(obj, request, portal_type, content_type):
         data.contentType = content_type
         if portal_type == "annexDecision":
             request.set("force_use_item_decision_annexes_group", True)
-        validate_file_format(data)
-        if portal_type == "annexDecision":
-            request.set("force_use_item_decision_annexes_group", False)
+        try:
+            validate_file_format(data)
+        finally:
+            if portal_type == "annexDecision":
+                request.set("force_use_item_decision_annexes_group", False)
 
 
 class QuickUploadFileView(QuickUploadFile):
-
     def _manage_extra_parameters(self, request, f):
         """Manage extra parameters, particularly content_category."""
         # Extra parameters
@@ -133,7 +123,7 @@ class QuickUploadFileView(QuickUploadFile):
 
         if request.HTTP_X_REQUESTED_WITH:
             # using ajax upload
-            file_name = urllib.unquote(request.HTTP_X_FILE_NAME)
+            file_name = unquote(request.HTTP_X_FILE_NAME)
             upload_with = "XHR"
             try:
                 file = request.BODYFILE
@@ -146,7 +136,7 @@ class QuickUploadFileView(QuickUploadFile):
                 # is removed by "cancel" action, but
                 # could be useful if someone change the js behavior
                 return json.dumps({"error": "emptyError"})
-            except:
+            except Exception:
                 logger.error(
                     "Error when trying to read the file %s in request", file_name
                 )
@@ -158,10 +148,6 @@ class QuickUploadFileView(QuickUploadFile):
             file.seek(0)
             filename = getattr(file, "filename", "")
             file_name = filename.split("\\")[-1]
-            try:
-                file_name = file_name.decode("utf-8")
-            except UnicodeDecodeError:
-                pass
 
             file_name = IUserPreferredFileNameNormalizer(self.request).normalize(
                 file_name
@@ -187,7 +173,7 @@ class QuickUploadFileView(QuickUploadFile):
             newid in context or file_name in context
         ) and not self.qup_prefs.object_unique_id:
             updated_object = context.get(newid, False) or context[file_name]
-            mtool = getToolByName(context, "portal_membership")
+            mtool = api.portal.get_tool("portal_membership")
             override_setting = self.qup_prefs.object_override
             if override_setting and mtool.checkPermission(
                 ModifyPortalContent, updated_object
@@ -215,7 +201,7 @@ class QuickUploadFileView(QuickUploadFile):
             title = newid
 
         if not portal_type:
-            ctr = getToolByName(context, "content_type_registry")
+            ctr = api.portal.get_tool("content_type_registry")
             portal_type = (
                 ctr.findTypeName(file_name.lower(), content_type, "") or "File"
             )
@@ -301,10 +287,7 @@ class QuickUploadFileView(QuickUploadFile):
             if f["success"] is not None:
                 o = f["success"]
                 logger.info("file url: %s" % o.absolute_url())
-                if HAS_UUID:
-                    uid = IUUID(o)
-                else:
-                    uid = o.UID()
+                uid = IUUID(o)
 
                 msg = {
                     "success": True,
@@ -321,7 +304,6 @@ class QuickUploadFileView(QuickUploadFile):
 
 
 class ImioAnnexQuickUploadCapableFileFactory(QuickUploadCapableFileFactory):
-
     def __call__(self, filename, title, description, content_type, data, portal_type):
         context = aq_inner(self.context)
         error = ""
@@ -378,17 +360,8 @@ class ImioAnnexQuickUploadCapableFileFactory(QuickUploadCapableFileFactory):
                             data, filename, content_type
                         )
                         # XXX begin change by imio.annex
-                        if base_hasattr(obj, "processForm"):
-                            # Archetypes
-                            obj._at_rename_after_creation = False
-                            obj.processForm()
-                            del obj._at_rename_after_creation
-                        else:
-                            # Dexterity
-                            if obj.REQUEST.get(
-                                "defer_update_categorized_elements", False
-                            ):
-                                notify(ObjectAddedEvent(obj))
+                        if obj.REQUEST.get("defer_update_categorized_elements", False):
+                            notify(ObjectAddedEvent(obj))
                         # XXX end change by imio.annex
 
                 # XXX begin change by imio.annex

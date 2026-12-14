@@ -5,6 +5,9 @@ Changelog
 3.0.0 (unreleased)
 ------------------
 
+- Ported the quick upload and the orderable checkbox widget to Plone 6: select2 pattern,
+  CSRF token sent with the uploads, works without a session.
+  [chris-adam, duchenean, laulaz]
 - Added an uninstall profile, and replaced the Plone 4 CSS, JS and properties setup
   with a Plone 6 registry bundle. The default profile version goes from 1002 to 2000.
   [chris-adam, laulaz]
