@@ -5,6 +5,8 @@ Changelog
 3.0.0 (unreleased)
 ------------------
 
+- Added unit and robot tests for Plone 6.2.
+  [chris-adam, laulaz]
 - Use Plone 6 file icon for annex content type
   [laulaz]
 - Ported the code to Python 3 and Plone 6.2. collective.documentviewer is optional:

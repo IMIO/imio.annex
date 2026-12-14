@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 from AccessControl import Unauthorized
 from imio.annex.browser.views import DownloadElementsAnnexesBatchActionForm
 from imio.annex.browser.views import ExportPDFBatchActionForm
@@ -8,7 +6,7 @@ from imio.annex.tests.base import BaseTestCase
 from imio.annex.utils import concatenate_pdf
 from plone import api
 from Products.statusmessages.interfaces import IStatusMessage
-from PyPDF2 import PdfFileReader
+from PyPDF2 import PdfReader
 
 import io
 import zipfile
@@ -22,7 +20,7 @@ class TestExportPDFForm(BaseTestCase):
     """Test imio.annex.browser.views.ExportPDFForm."""
 
     def setUp(self):
-        super(TestExportPDFForm, self).setUp()
+        super().setUp()
         self.annex1 = self._add_annex(title="Annex 1")
         self.annex2 = self._add_annex(title="Annex 2")
         self.txt_annex = self._add_annex(title="Text annex", annex_file=self.file_txt)
@@ -30,7 +28,7 @@ class TestExportPDFForm(BaseTestCase):
 
     def _num_pages(self, res):
         res.seek(0)
-        return PdfFileReader(res, strict=False).getNumPages()
+        return len(PdfReader(res, strict=False).pages)
 
     def test_handleApply(self):
         """Selected annexes are exported as a single PDF."""
@@ -97,7 +95,7 @@ class TestExportZipForm(BaseTestCase):
     """Test imio.annex.browser.views.ExportZipForm."""
 
     def setUp(self):
-        super(TestExportZipForm, self).setUp()
+        super().setUp()
         self.annex1 = self._add_annex(title="Annex 1")
         self.annex2 = self._add_annex(title="Annex 2")
         self.txt_annex = self._add_annex(title="Text annex", annex_file=self.file_txt)
@@ -161,7 +159,7 @@ class TestExportPDFBatchActionForm(BaseTestCase):
     """Test imio.annex.browser.views.ExportPDFBatchActionForm."""
 
     def setUp(self):
-        super(TestExportPDFBatchActionForm, self).setUp()
+        super().setUp()
         self.annex1 = self._add_annex(title="Annex 1")
         self.txt_annex = self._add_annex(title="Text annex", annex_file=self.file_txt)
         self.folder2 = api.content.create(
@@ -189,7 +187,7 @@ class TestExportPDFBatchActionForm(BaseTestCase):
 
     def _num_pages(self, res):
         res.seek(0)
-        return PdfFileReader(res, strict=False).getNumPages()
+        return len(PdfReader(res, strict=False).pages)
 
     def test_annexes_field(self):
         """Field "annexes" lists annexes of selected elements, non PDF annexes
@@ -245,7 +243,7 @@ class TestExportPDFBatchActionForm(BaseTestCase):
         """An unreadable PDF stops the export and its element is kept for the redirection."""
         form = self._form([self.folder.UID(), self.folder2.UID()])
         form._annex_content = lambda annex: (
-            "not a pdf" if annex == self.annex2 else annex.file.data
+            b"not a pdf" if annex == self.annex2 else annex.file.data
         )
         self.assertIsNone(form._apply())
         self.assertEqual(
@@ -305,7 +303,7 @@ class TestDownloadElementsAnnexesBatchActionForm(BaseTestCase):
     """Test imio.annex.browser.views.DownloadElementsAnnexesBatchActionForm."""
 
     def setUp(self):
-        super(TestDownloadElementsAnnexesBatchActionForm, self).setUp()
+        super().setUp()
         self._add_annex(title="Annex 1")
         self._add_annex(title="Annex 2", annex_file=self.file_txt)
         self.folder2 = api.content.create(
@@ -425,7 +423,7 @@ class TestDownloadElementsAnnexesBatchActionForm(BaseTestCase):
         returned names are made safe."""
         form = self._form([self.folder.UID(), self.folder2.UID()])
         form._zip_folder_name = form._zip_filename_prefix = (
-            lambda element: "{0}: {1}/x".format(element.getId(), element.Title())
+            lambda element: f"{element.getId()}: {element.Title()}/x"
         )
         self.assertEqual(
             self._zip_names(form._apply(annexes_by_folder=False)),
@@ -452,7 +450,7 @@ class TestDownloadElementsAnnexesBatchActionForm(BaseTestCase):
             form._safe_zip_name('A/B\\C:D*E?F"G<H>I|J'), "A-B-C-D-E-F-G-H-I-J"
         )
         self.assertEqual(form._safe_zip_name(" A \t\n B. "), "A B")
-        self.assertEqual(form._safe_zip_name("\xc3\xa9t\xc3\xa9"), "\xe9t\xe9")
+        self.assertEqual(form._safe_zip_name(b"\xc3\xa9t\xc3\xa9"), "été")
         self.assertEqual(len(form._safe_zip_name("x" * 200)), form.MAX_ZIP_NAME_LENGTH)
 
     def test__update_nothing_to_download(self):

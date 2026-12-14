@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 from imio.annex.tests.base import BaseTestCase
 from imio.helpers.content import get_vocab
 from zope.component import getUtility
