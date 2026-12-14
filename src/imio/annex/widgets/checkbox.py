@@ -14,16 +14,13 @@ import zope.schema
 class IOrderableCheckBoxWidget(ICheckBoxWidget):
     """Marker interface for the orderable checkbox widget."""
 
-    sortable = zope.schema.Bool(
-        title=u'Sortable',
-        description=u"",
-        default=False)
+    sortable = zope.schema.Bool(title="Sortable", description="", default=False)
 
 
 @implementer_only(IOrderableCheckBoxWidget)
 class OrderableCheckBoxWidget(CheckBoxWidget):
     """Checkbox widget managing disabled/readonly/description on terms,
-       a "select all" checkbox and optionally drag and drop sorting."""
+    a "select all" checkbox and optionally drag and drop sorting."""
 
     sortable = False
 
@@ -38,10 +35,10 @@ class OrderableCheckBoxWidget(CheckBoxWidget):
         items = super(OrderableCheckBoxWidget, self).items
         terms = self.terms
         for item in items:
-            term = terms.getTermByToken(item['value'])
-            item['disabled'] = getattr(term, 'disabled', False)
-            item['readonly'] = getattr(term, 'readonly', False)
-            item['description'] = getattr(term, 'description', '')
+            term = terms.getTermByToken(item["value"])
+            item["disabled"] = getattr(term, "disabled", False)
+            item["readonly"] = getattr(term, "readonly", False)
+            item["description"] = getattr(term, "description", "")
         return items
 
 

@@ -3,5 +3,5 @@
 
 def post_install(context):
     """Post install script"""
-    if context.readDataFile('imioannex_default.txt') is None:
+    if context.readDataFile("imioannex_default.txt") is None:
         return

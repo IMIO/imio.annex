@@ -41,8 +41,9 @@ import urllib
 
 
 try:
-    pkg_resources.get_distribution('plone.uuid')
+    pkg_resources.get_distribution("plone.uuid")
     from plone.uuid.interfaces import IUUID
+
     HAS_UUID = True
 except pkg_resources.DistributionNotFound:
     HAS_UUID = False
@@ -54,9 +55,9 @@ class QuickUploadPortletView(QuickUploadView):
     @property
     def typeupload(self):
         context = aq_inner(self.context)
-        config = context.restrictedTraverse('@@quick_upload_init')
+        config = context.restrictedTraverse("@@quick_upload_init")
         config.uploader_id = self.uploader_id
-        return config.upload_settings().get('typeupload')
+        return config.upload_settings().get("typeupload")
 
     @property
     def is_iconified_categorized(self):
@@ -64,10 +65,12 @@ class QuickUploadPortletView(QuickUploadView):
 
     def script_content(self):
         result = super(QuickUploadPortletView, self).script_content()
-        return u"""
+        return """
 {0}
 jQuery('a#copy_categories').click(PloneQuickUpload.extendCategories);
-        """.format(result)
+        """.format(
+            result
+        )
 
 
 class QuickUploadFileInit(QuickUploadInit):
@@ -77,9 +80,9 @@ class QuickUploadFileInit(QuickUploadInit):
         # make sure we do not have a mediaupload in the SESSION or it is used
         # to determinate media format (image) and it keeps media if adding an image
         # using CKeditor then adding an annex
-        if self.request.get('PUBLISHED').__name__ == 'quick_upload':
-            session = self.request.get('SESSION', '')
-            for session_key in ('mediaupload', 'typeupload'):
+        if self.request.get("PUBLISHED").__name__ == "quick_upload":
+            session = self.request.get("SESSION", "")
+            for session_key in ("mediaupload", "typeupload"):
                 if session_key in session.keys():
                     del session[session_key]
         return super(QuickUploadFileInit, self).upload_settings()
@@ -87,18 +90,18 @@ class QuickUploadFileInit(QuickUploadInit):
 
 def _check_file_format(obj, request, portal_type, content_type):
     """When adding an annex, check that p_content_type is accepted
-       by the used content_category (accepted_formats)."""
-    if portal_type in ['annex', 'annexDecision']:
+    by the used content_category (accepted_formats)."""
+    if portal_type in ["annex", "annexDecision"]:
         data = Data([], [], [])
         data.__context__ = obj
-        content_category = getDataFromAllRequests(request, 'content_category') or ''
+        content_category = getDataFromAllRequests(request, "content_category") or ""
         data.content_category = content_category
         data.contentType = content_type
-        if portal_type == 'annexDecision':
-            request.set('force_use_item_decision_annexes_group', True)
+        if portal_type == "annexDecision":
+            request.set("force_use_item_decision_annexes_group", True)
         validate_file_format(data)
-        if portal_type == 'annexDecision':
-            request.set('force_use_item_decision_annexes_group', False)
+        if portal_type == "annexDecision":
+            request.set("force_use_item_decision_annexes_group", False)
 
 
 class QuickUploadFileView(QuickUploadFile):
@@ -106,10 +109,10 @@ class QuickUploadFileView(QuickUploadFile):
     def _manage_extra_parameters(self, request, f):
         """Manage extra parameters, particularly content_category."""
         # Extra parameters
-        content_category = getDataFromAllRequests(request, 'content_category') or ''
+        content_category = getDataFromAllRequests(request, "content_category") or ""
         # Add an extra parameter
-        if f['success'] and content_category:
-            obj = f['success']
+        if f["success"] and content_category:
+            obj = f["success"]
             obj.content_category = content_category
             # elements using content_category are initialized in the object created event
             notify(ObjectAddedEvent(obj))
@@ -120,13 +123,13 @@ class QuickUploadFileView(QuickUploadFile):
         request = self.request
         response = request.RESPONSE
 
-        response.setHeader('Expires', 'Sat, 1 Jan 2000 00:00:00 GMT')
-        response.setHeader('Cache-control', 'no-cache')
+        response.setHeader("Expires", "Sat, 1 Jan 2000 00:00:00 GMT")
+        response.setHeader("Cache-control", "no-cache")
         # application/json is not supported by old IEs but text/html fails in
         # every browser with plone.protect 3.0.11
-        response.setHeader('Content-Type', 'application/json; charset=utf-8')
+        response.setHeader("Content-Type", "application/json; charset=utf-8")
         # disable diazo themes and csrf protection
-        request.response.setHeader('X-Theme-Disabled', 'True')
+        request.response.setHeader("X-Theme-Disabled", "True")
 
         if request.HTTP_X_REQUESTED_WITH:
             # using ajax upload
@@ -142,59 +145,62 @@ class QuickUploadFileView(QuickUploadFile):
                 # not really useful here since the upload block
                 # is removed by "cancel" action, but
                 # could be useful if someone change the js behavior
-                return json.dumps({u'error': u'emptyError'})
+                return json.dumps({"error": "emptyError"})
             except:
                 logger.error(
-                    "Error when trying to read the file %s in request",
-                    file_name
+                    "Error when trying to read the file %s in request", file_name
                 )
-                return json.dumps({u'error': u'serverError'})
+                return json.dumps({"error": "serverError"})
         else:
             # using classic form post method (MSIE<=8)
             file = request.get("qqfile", None)
             file_data = file.read()
             file.seek(0)
-            filename = getattr(file, 'filename', '')
+            filename = getattr(file, "filename", "")
             file_name = filename.split("\\")[-1]
             try:
-                file_name = file_name.decode('utf-8')
+                file_name = file_name.decode("utf-8")
             except UnicodeDecodeError:
                 pass
 
-            file_name = IUserPreferredFileNameNormalizer(
-                self.request
-            ).normalize(file_name)
+            file_name = IUserPreferredFileNameNormalizer(self.request).normalize(
+                file_name
+            )
             upload_with = "CLASSIC FORM POST"
             # we must test the file size in this case (no client test)
             if not self._check_file_size(file):
-                logger.info("Test file size: the file %s is too big, upload "
-                            "rejected" % filename)
-                return json.dumps({u'error': u'sizeError'})
+                logger.info(
+                    "Test file size: the file %s is too big, upload "
+                    "rejected" % filename
+                )
+                return json.dumps({"error": "sizeError"})
 
         # overwrite file
         try:
             newid = get_id_from_filename(
-                file_name, context, unique=self.qup_prefs.object_unique_id)
+                file_name, context, unique=self.qup_prefs.object_unique_id
+            )
         except MissingExtension:
-            return json.dumps({u'error': u'missingExtension'})
+            return json.dumps({"error": "missingExtension"})
 
-        if (newid in context or file_name in context) and \
-                not self.qup_prefs.object_unique_id:
+        if (
+            newid in context or file_name in context
+        ) and not self.qup_prefs.object_unique_id:
             updated_object = context.get(newid, False) or context[file_name]
-            mtool = getToolByName(context, 'portal_membership')
+            mtool = getToolByName(context, "portal_membership")
             override_setting = self.qup_prefs.object_override
-            if override_setting and\
-                    mtool.checkPermission(ModifyPortalContent, updated_object):
+            if override_setting and mtool.checkPermission(
+                ModifyPortalContent, updated_object
+            ):
                 can_overwrite = True
             else:
                 can_overwrite = False
 
             if not can_overwrite:
                 logger.debug(
-                    "The file id for %s already exists, upload rejected"
-                    % file_name
+                    "The file id for %s already exists, upload rejected" % file_name
                 )
-                return json.dumps({u'error': u'serverErrorAlreadyExists'})
+                return json.dumps({"error": "serverErrorAlreadyExists"})
 
             overwritten_file = updated_object
         else:
@@ -202,17 +208,17 @@ class QuickUploadFileView(QuickUploadFile):
 
         content_type = get_content_type(context, file_data, file_name)
 
-        portal_type = getDataFromAllRequests(request, 'typeupload') or ''
-        title = getDataFromAllRequests(request, 'title') or ''
-        description = getDataFromAllRequests(request, 'description') or ''
+        portal_type = getDataFromAllRequests(request, "typeupload") or ""
+        title = getDataFromAllRequests(request, "title") or ""
+        description = getDataFromAllRequests(request, "description") or ""
         if not title.strip() and self.qup_prefs.id_as_title:
             title = newid
 
         if not portal_type:
-            ctr = getToolByName(context, 'content_type_registry')
-            portal_type = ctr.findTypeName(
-                file_name.lower(), content_type, ''
-            ) or 'File'
+            ctr = getToolByName(context, "content_type_registry")
+            portal_type = (
+                ctr.findTypeName(file_name.lower(), content_type, "") or "File"
+            )
 
         if file_data:
             if overwritten_file is not None:
@@ -220,15 +226,29 @@ class QuickUploadFileView(QuickUploadFile):
                 logger.info(
                     "reuploading %s file with %s: title=%s, description=%s, "
                     "content_type=%s"
-                    % (overwritten_file.absolute_url(), upload_with, title,
-                       description, content_type))
+                    % (
+                        overwritten_file.absolute_url(),
+                        upload_with,
+                        title,
+                        description,
+                        content_type,
+                    )
+                )
                 try:
-                    self.request.set('defer_categorized_content_created_event', True)
+                    self.request.set("defer_categorized_content_created_event", True)
                     # check if PDF before new object is created
-                    _check_file_format(self.context, self.request, portal_type, content_type)
-                    f = updater(overwritten_file, file_name, title,
-                                description, content_type, file_data)
-                    self.request.set('defer_categorized_content_created_event', False)
+                    _check_file_format(
+                        self.context, self.request, portal_type, content_type
+                    )
+                    f = updater(
+                        overwritten_file,
+                        file_name,
+                        title,
+                        description,
+                        content_type,
+                        file_data,
+                    )
+                    self.request.set("defer_categorized_content_created_event", False)
                     # manage extra parameters
                     self._manage_extra_parameters(request, f)
                 except ConflictError:
@@ -236,25 +256,38 @@ class QuickUploadFileView(QuickUploadFile):
                     # fails, handle ConflictErrors on client side if necessary
                     raise
                 except Exception as e:
-                    logger.error(
-                        "Error updating %s file: %s", file_name, str(e)
-                    )
-                    return json.dumps({u'error': u'serverError'})
+                    logger.error("Error updating %s file: %s", file_name, str(e))
+                    return json.dumps({"error": "serverError"})
 
             else:
                 factory = IQuickUploadFileFactory(context)
                 logger.info(
                     "uploading file with %s: filename=%s, title=%s, "
                     "description=%s, content_type=%s, portal_type=%s"
-                    % (upload_with, file_name, title,
-                       description, content_type, portal_type))
+                    % (
+                        upload_with,
+                        file_name,
+                        title,
+                        description,
+                        content_type,
+                        portal_type,
+                    )
+                )
                 try:
-                    self.request.set('defer_categorized_content_created_event', True)
+                    self.request.set("defer_categorized_content_created_event", True)
                     # check if PDF before new object is created
-                    _check_file_format(self.context, self.request, portal_type, content_type)
-                    f = factory(file_name, title, description, content_type,
-                                file_data, portal_type)
-                    self.request.set('defer_categorized_content_created_event', False)
+                    _check_file_format(
+                        self.context, self.request, portal_type, content_type
+                    )
+                    f = factory(
+                        file_name,
+                        title,
+                        description,
+                        content_type,
+                        file_data,
+                        portal_type,
+                    )
+                    self.request.set("defer_categorized_content_created_event", False)
                     # manage extra parameters
                     self._manage_extra_parameters(request, f)
                 except ConflictError:
@@ -262,13 +295,11 @@ class QuickUploadFileView(QuickUploadFile):
                     # fails, handle ConflictErrors on client side if necessary
                     raise
                 except Exception as e:
-                    logger.error(
-                        "Error creating %s file: %s", file_name, str(e)
-                    )
-                    return json.dumps({u'error': u'serverError'})
+                    logger.error("Error creating %s file: %s", file_name, str(e))
+                    return json.dumps({"error": "serverError"})
 
-            if f['success'] is not None:
-                o = f['success']
+            if f["success"] is not None:
+                o = f["success"]
                 logger.info("file url: %s" % o.absolute_url())
                 if HAS_UUID:
                     uid = IUUID(o)
@@ -276,27 +307,26 @@ class QuickUploadFileView(QuickUploadFile):
                     uid = o.UID()
 
                 msg = {
-                    u'success': True,
-                    u'uid': uid,
-                    u'name': o.getId(),
-                    u'title': o.pretty_title_or_id()
+                    "success": True,
+                    "uid": uid,
+                    "name": o.getId(),
+                    "title": o.pretty_title_or_id(),
                 }
             else:
-                msg = {u'error': f['error']}
+                msg = {"error": f["error"]}
         else:
-            msg = {u'error': u'emptyError'}
+            msg = {"error": "emptyError"}
 
         return json.dumps(msg)
 
 
 class ImioAnnexQuickUploadCapableFileFactory(QuickUploadCapableFileFactory):
 
-    def __call__(self, filename, title, description, content_type, data,
-                 portal_type):
+    def __call__(self, filename, title, description, content_type, data, portal_type):
         context = aq_inner(self.context)
-        error = ''
+        error = ""
         result = {}
-        result['success'] = None
+        result["success"] = None
         newid = get_id_from_filename(filename, context)
         chooser = INameChooser(context)
         newid = chooser.chooseName(newid, context)
@@ -304,14 +334,12 @@ class ImioAnnexQuickUploadCapableFileFactory(QuickUploadCapableFileFactory):
         if not title:
             # try to split filenames because we don't want
             # big titles without spaces
-            title = filename.rsplit('.', 1)[0]\
-                .replace('_', ' ')\
-                .replace('-', ' ')
+            title = filename.rsplit(".", 1)[0].replace("_", " ").replace("-", " ")
 
         if newid in context:
             # only here for flashupload method since a check_id is done
             # in standard uploader - see also XXX in quick_upload.py
-            raise NameError('Object id %s already exists' % newid)
+            raise NameError("Object id %s already exists" % newid)
         else:
             upload_lock.acquire()
             try:
@@ -321,22 +349,28 @@ class ImioAnnexQuickUploadCapableFileFactory(QuickUploadCapableFileFactory):
                 # transaction.begin()
                 # XXX end change by imio.annex
                 try:
-                    context.invokeFactory(type_name=portal_type, id=newid,
-                                          title=title, description=description)
+                    context.invokeFactory(
+                        type_name=portal_type,
+                        id=newid,
+                        title=title,
+                        description=description,
+                    )
                 except Unauthorized:
-                    error = u'serverErrorNoPermission'
+                    error = "serverErrorNoPermission"
                 except ValueError:
-                    error = u'serverErrorDisallowedType'
+                    error = "serverErrorDisallowedType"
                 except Exception as e:
-                    error = u'serverError'
+                    error = "serverError"
                     logger.exception(e)
 
                 if error:
-                    if error == u'serverError':
+                    if error == "serverError":
                         logger.info(
                             "An error happens with setId from filename, "
                             "the file has been created with a bad id, "
-                            "can't find %s", newid)
+                            "can't find %s",
+                            newid,
+                        )
                 else:
                     obj = getattr(context, newid)
                     if obj:
@@ -344,14 +378,16 @@ class ImioAnnexQuickUploadCapableFileFactory(QuickUploadCapableFileFactory):
                             data, filename, content_type
                         )
                         # XXX begin change by imio.annex
-                        if base_hasattr(obj, 'processForm'):
+                        if base_hasattr(obj, "processForm"):
                             # Archetypes
                             obj._at_rename_after_creation = False
                             obj.processForm()
                             del obj._at_rename_after_creation
                         else:
                             # Dexterity
-                            if obj.REQUEST.get('defer_update_categorized_elements', False):
+                            if obj.REQUEST.get(
+                                "defer_update_categorized_elements", False
+                            ):
                                 notify(ObjectAddedEvent(obj))
                         # XXX end change by imio.annex
 
@@ -362,8 +398,8 @@ class ImioAnnexQuickUploadCapableFileFactory(QuickUploadCapableFileFactory):
             finally:
                 upload_lock.release()
 
-        result['error'] = error
+        result["error"] = error
         if not error:
-            result['success'] = obj
+            result["success"] = obj
 
         return result

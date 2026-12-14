@@ -6,5 +6,5 @@ from zope.i18nmessageid import MessageFactory
 import logging
 
 
-_ = MessageFactory('imio.annex')
-logger = logging.getLogger('imio.annex')
+_ = MessageFactory("imio.annex")
+logger = logging.getLogger("imio.annex")
