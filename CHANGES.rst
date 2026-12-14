@@ -2,10 +2,12 @@ Changelog
 =========
 
 
-2.30.1 (unreleased)
--------------------
+3.0.0 (unreleased)
+------------------
 
-- Nothing changed yet.
+- Moved the buildout and the GitHub Actions to Plone 6.2 and Python 3.11 to 3.13;
+  dropped Plone 4.3 and Python 2.7 support.
+  [chris-adam]
 
 
 2.30.0 (2026-12-04)

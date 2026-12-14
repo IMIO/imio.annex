@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Installer for the imio.annex package."""
 
 from setuptools import find_packages
@@ -20,7 +19,7 @@ long_description = (
 
 setup(
     name="imio.annex",
-    version="2.30.1.dev0",
+    version="3.0.0.dev0",
     description="An add-on for Plone",
     long_description=long_description,
     # Get more from https://pypi.python.org/pypi?%3Aaction=list_classifiers
@@ -28,9 +27,13 @@ setup(
         "Development Status :: 6 - Mature",
         "Environment :: Web Environment",
         "Framework :: Plone",
-        "Framework :: Plone :: 4.3",
+        "Framework :: Plone :: 6.2",
+        "Framework :: Plone :: Addon",
         "Programming Language :: Python",
-        "Programming Language :: Python :: 2.7",
+        "Programming Language :: Python :: 3",
+        "Programming Language :: Python :: 3.11",
+        "Programming Language :: Python :: 3.12",
+        "Programming Language :: Python :: 3.13",
         "Operating System :: OS Independent",
         "License :: OSI Approved :: GNU General Public License v2 (GPLv2)",
     ],
@@ -40,13 +43,12 @@ setup(
     url="https://pypi.python.org/pypi/imio.annex",
     license="GPL version 2",
     packages=find_packages("src", exclude=["ez_setup"]),
-    namespace_packages=["imio"],
     package_dir={"": "src"},
     include_package_data=True,
     zip_safe=False,
+    python_requires=">=3.11",
     install_requires=[
         "collective.dms.scanbehavior>1.3.1",
-        "collective.documentviewer",
         "collective.iconifiedcategory>0.77",
         "collective.monkeypatcher",
         "collective.quickupload",
