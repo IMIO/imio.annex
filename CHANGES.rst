@@ -5,6 +5,9 @@ Changelog
 3.0.0 (unreleased)
 ------------------
 
+- Added an uninstall profile, and replaced the Plone 4 CSS, JS and properties setup
+  with a Plone 6 registry bundle. The default profile version goes from 1002 to 2000.
+  [chris-adam, laulaz]
 - Moved the buildout and the GitHub Actions to Plone 6.2 and Python 3.11 to 3.13;
   dropped Plone 4.3 and Python 2.7 support.
   [chris-adam]
