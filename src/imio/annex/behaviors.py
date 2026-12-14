@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 from collective.dms.scanbehavior.behaviors.behaviors import IScanFields
 from plone.autoform.interfaces import IFormFieldProvider
 from zope.interface import alsoProvides

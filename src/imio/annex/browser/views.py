@@ -1,10 +1,8 @@
-# -*- coding: utf-8 -*-
-
 from AccessControl import Unauthorized
-from cgi import escape
 from collective.eeafaceted.batchactions import _ as _CEBA
 from collective.eeafaceted.batchactions.browser.views import BaseBatchActionForm
 from collective.iconifiedcategory.utils import calculate_filesize
+from html import escape
 from imio.annex import _
 from imio.annex import logger
 from imio.annex.content.annex import IAnnex
@@ -13,8 +11,8 @@ from imio.annex.utils import ExportPDFReadError
 from imio.annex.widgets.checkbox import OrderableCheckBoxFieldWidget
 from io import BytesIO
 from plone import api
+from plone.base.utils import safe_text
 from plone.rfc822.interfaces import IPrimaryFieldInfo
-from Products.CMFPlone.utils import safe_unicode
 from z3c.form import button
 from z3c.form import form as z3c_form
 from z3c.form.browser.radio import RadioFieldWidget
@@ -73,13 +71,13 @@ def unique_zip_path(path, used_paths):
     base, ext = os.path.splitext(path)
     i = 1
     while unique_path in used_paths:
-        unique_path = "{0}-{1}{2}".format(base, i, ext)
+        unique_path = f"{base}-{i}{ext}"
         i += 1
     used_paths.add(unique_path)
     return unique_path
 
 
-class MaxTotalSizeMixin(object):
+class MaxTotalSizeMixin:
     """Make sure total file size of annexes to export does not exceed
     MAX_TOTAL_SIZE (in bytes), that subclasses must define."""
 
@@ -131,7 +129,7 @@ class ZipAnnexesMixin(MaxTotalSizeMixin):
 
     def _zip_path(self, annex):
         """The path of p_annex in the Zip file."""
-        return safe_unicode(IPrimaryFieldInfo(annex).value.filename)
+        return safe_text(IPrimaryFieldInfo(annex).value.filename)
 
     def _unique_zip_path(self, path, used_paths):
         """Make sure p_path is unique in the Zip file."""
@@ -168,7 +166,7 @@ class ZipAnnexesMixin(MaxTotalSizeMixin):
         """ """
         if "zip_file_content" in self.request:
             return self.request["zip_file_content"]
-        return super(ZipAnnexesMixin, self).render()
+        return super().render()
 
 
 class DownloadAnnexesBatchActionForm(ZipAnnexesMixin, BaseBatchActionForm):
@@ -186,7 +184,7 @@ class DownloadAnnexesBatchActionForm(ZipAnnexesMixin, BaseBatchActionForm):
     @property
     def description(self):
         """ """
-        descr = super(DownloadAnnexesBatchActionForm, self).description
+        descr = super().description
         descr = translate(descr, domain=descr.domain, context=self.request)
         if self.total_size > self._max_total_size():
             descr += self._max_size_message(self.total_size)
@@ -284,7 +282,7 @@ class DownloadAnnexesBatchActionForm(ZipAnnexesMixin, BaseBatchActionForm):
         return zipped_content
 
 
-class ElementsAnnexesMixin(object):
+class ElementsAnnexesMixin:
     """Manage the "annexes" field listing the annexes of selected elements.
     This is meant to be used by batch actions on a dashboard of elements
     containing annexes, selected elements (brains) are the elements
@@ -384,7 +382,7 @@ class DownloadElementsAnnexesBatchActionForm(
         """Add the "annexes" and "annexes_by_folder" fields.
         Fields are computed from the class fields so calling update
         several times does not add the fields several times."""
-        super(DownloadElementsAnnexesBatchActionForm, self)._update()
+        super()._update()
         self.fields = type(self).fields + Fields(
             self._annexes_field(),
             schema.Bool(
@@ -412,7 +410,7 @@ class DownloadElementsAnnexesBatchActionForm(
         if not self._check_max_total_size(self.annexes):
             return
         self.annexes_by_folder = bool(data.get("annexes_by_folder"))
-        return super(DownloadElementsAnnexesBatchActionForm, self)._apply(**data)
+        return super()._apply(**data)
 
     def _check_annex_not_downloadable(self):
         """Not downloadable annexes are disabled in the annexes vocabulary."""
@@ -432,23 +430,23 @@ class DownloadElementsAnnexesBatchActionForm(
         """Make p_name usable as a folder name or filename prefix:
         remove characters not allowed in filenames (like "/" that would
         create a sub folder) and limit the length."""
-        name = " ".join(safe_unicode(name).split())
+        name = " ".join(safe_text(name).split())
         name = re.sub('[\\x00-\\x1f/\\\\:*?"<>|]', "-", name)
         return name[: self.MAX_ZIP_NAME_LENGTH].strip().rstrip(".")
 
     def _zip_path(self, annex):
         """Store annexes in a folder by element if "annexes_by_folder",
         otherwise prefix the filename if _zip_filename_prefix."""
-        path = super(DownloadElementsAnnexesBatchActionForm, self)._zip_path(annex)
+        path = super()._zip_path(annex)
         element = annex.aq_inner.aq_parent
         if self.annexes_by_folder:
-            path = "{0}/{1}".format(
+            path = "{}/{}".format(
                 self._safe_zip_name(self._zip_folder_name(element)), path
             )
         else:
             prefix = self._zip_filename_prefix(element)
             if prefix:
-                path = "{0} - {1}".format(self._safe_zip_name(prefix), path)
+                path = f"{self._safe_zip_name(prefix)} - {path}"
         return path
 
 
@@ -478,7 +476,7 @@ class ExportPDFBatchActionForm(
     @property
     def description(self):
         """ """
-        descr = super(ExportPDFBatchActionForm, self).description
+        descr = super().description
         descr = translate(descr, domain=descr.domain, context=self.request)
         readable_max_size = calculate_filesize(self._max_total_size())
         descr += translate(
@@ -496,12 +494,12 @@ class ExportPDFBatchActionForm(
             '<li><a href="%s" target="_blank">%s</a> : %s</li>'
             % (
                 obj.absolute_url(),
-                escape(safe_unicode(obj.Title())),
+                escape(safe_text(obj.Title()), False),
                 translate(reason, context=self.request),
             )
             for obj, reason in excluded
         )
-        return '%s<div class="portalMessage warning"><p>%s</p><ul>%s</ul></div>' % (
+        return '{}<div class="portalMessage warning"><p>{}</p><ul>{}</ul></div>'.format(
             descr,
             translate(_("These elements will not be exported:"), context=self.request),
             items,
@@ -589,8 +587,8 @@ class ExportPDFBatchActionForm(
                 _(
                     "export_pdf_read_error",
                     mapping={
-                        "annex_title": safe_unicode(annex.Title()),
-                        "obj_title": safe_unicode(
+                        "annex_title": safe_text(annex.Title()),
+                        "obj_title": safe_text(
                             self._error_obj_title(annex.aq_inner.aq_parent)
                         ),
                     },
@@ -619,7 +617,7 @@ class ExportPDFBatchActionForm(
         elif self.request.RESPONSE.status == 204:
             # return something so the faceted is refrehsed
             return self.request.get("export_pdf_error_url")
-        return super(ExportPDFBatchActionForm, self).render()
+        return super().render()
 
 
 class ExportPDFForm(z3c_form.Form):
@@ -667,7 +665,7 @@ class ExportPDFForm(z3c_form.Form):
         return self._do_export(data)
 
     def updateWidgets(self):
-        super(ExportPDFForm, self).updateWidgets()
+        super().updateWidgets()
         self.widgets["elements"].sortable = True
 
     def _check_data(self, data):
@@ -709,7 +707,7 @@ class ExportPDFForm(z3c_form.Form):
 
     def update(self):
         self._check_auth()
-        super(ExportPDFForm, self).update()
+        super().update()
         # after calling parent's update, self.actions are available
         self.actions.get("cancel").addClass("standalone")
 
@@ -741,7 +739,7 @@ class ExportPDFForm(z3c_form.Form):
         if self._finished:
             self._redirect(self.context.absolute_url())
             return ""
-        return super(ExportPDFForm, self).render()
+        return super().render()
 
 
 class ExportZipForm(ZipAnnexesMixin, ExportPDFForm):
@@ -753,7 +751,7 @@ class ExportZipForm(ZipAnnexesMixin, ExportPDFForm):
     description = ""
 
     def __init__(self, context, request):
-        super(ExportZipForm, self).__init__(context, request)
+        super().__init__(context, request)
         self.fields = self.fields.omit("two_sided")
         self.fields["elements"].field.title = _("Elements to export in Zip")
 

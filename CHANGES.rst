@@ -5,6 +5,10 @@ Changelog
 3.0.0 (unreleased)
 ------------------
 
+- Ported the code to Python 3 and Plone 6.2. collective.documentviewer is optional:
+  without it, annexes have no preview. Its conversion queue patch targets documentviewer 6,
+  the annex batch actions import from plonemeeting.core, and the annex export uses PyPDF2 3.
+  [chris-adam, duchenean, laulaz]
 - Ported the quick upload and the orderable checkbox widget to Plone 6: select2 pattern,
   CSRF token sent with the uploads, works without a session.
   [chris-adam, duchenean, laulaz]

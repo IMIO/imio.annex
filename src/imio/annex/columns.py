@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 from collective.eeafaceted.z3ctable.columns import (
     ActionsColumn as DashboardActionsColumn,
 )
@@ -25,13 +23,12 @@ from collective.iconifiedcategory.browser.tabview import (
     LastModificationColumn as IconifiedLastModificationColumn,
 )
 from collective.iconifiedcategory.interfaces import IIconifiedCategorySettings
+from html import escape
 from imio.annex import _
 from imio.annex.utils import get_annex_anchor
 from plone import api
-from Products.CMFPlone.utils import safe_unicode
+from plone.base.utils import safe_text
 from zope.i18n import translate
-
-import html
 
 
 class PrettyLinkColumn(DashboardPrettyLinkColumn):
@@ -46,35 +43,34 @@ class PrettyLinkColumn(DashboardPrettyLinkColumn):
         # an id on the link so an url ending with "#<anchor>" points to this annex,
         # params are set on the IPrettyLink adapter
         self.params = dict(self.params, css_id=get_annex_anchor(obj.UID()))
-        pl = super(PrettyLinkColumn, self).getPrettyLink(obj)
+        pl = super().getPrettyLink(obj)
 
         # simple blank space
         blank = '<p class="discreet"></p>'
 
         # display description if any
-        description = safe_unicode(html.escape(obj.Description() or "")).replace(
-            "\n", "<br/>"
-        )
+        # Description() of Plone 6 replaces the new lines by spaces
+        description = safe_text(escape(obj.description or "")).replace("\n", "<br/>")
         if description:
-            description = '<p class="discreet">{0}</p>'.format(description)
+            description = f'<p class="discreet">{description}</p>'
 
         # display filename if any
-        filename = html.escape(obj.file.filename or "")
+        filename = escape(obj.file.filename or "")
         field_name = translate("File", domain="imio.annex", context=obj.REQUEST)
         filename = (
-            '<div class="discreet"><label class="horizontal">{0}</label>'
-            '<div class="type-text-widget">{1}</div></div>'.format(field_name, filename)
+            '<div class="discreet"><label class="horizontal">{}</label>'
+            '<div class="type-text-widget">{}</div></div>'.format(field_name, filename)
         )
 
         # display scan_id if any
-        scan_id = html.escape(getattr(obj, "scan_id", "") or "")
+        scan_id = escape(getattr(obj, "scan_id", "") or "")
         if scan_id:
             field_name = translate(
                 "scan_id", domain="collective.dms.scanbehavior", context=obj.REQUEST
             )
             scan_id = (
-                '<div class="discreet"><label class="horizontal">{0}</label>'
-                '<div class="type-textarea-widget">{1}</div></div>'.format(
+                '<div class="discreet"><label class="horizontal">{}</label>'
+                '<div class="type-textarea-widget">{}</div></div>'.format(
                     field_name, scan_id
                 )
             )
@@ -119,4 +115,4 @@ class ActionsColumn(DashboardActionsColumn):
     def renderCell(self, item):
         """ """
         self.params["showArrows"] = self._showArrows()
-        return super(ActionsColumn, self).renderCell(item)
+        return super().renderCell(item)
