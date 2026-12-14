@@ -6,4 +6,7 @@
            prefix="plone.bundles/imio.annex.base"
            remove="True" />
 
+  <!-- Icon -->
+  <record name="plone.icon.contenttype/annex" remove="True" />
+
 </registry>

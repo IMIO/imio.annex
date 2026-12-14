@@ -23,4 +23,12 @@
     <value key="load_defer">False</value>
   </records>
 
+  <!-- Icon used by the Plone 6 icon resolver (folder_contents, ...) -->
+  <record name="plone.icon.contenttype/annex">
+    <field type="plone.registry.field.TextLine">
+      <title>Annex</title>
+    </field>
+    <value key="resource">++plone++bootstrap-icons/file-earmark.svg</value>
+  </record>
+
 </registry>
