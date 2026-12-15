@@ -36,6 +36,13 @@ Install imio.annex by adding it to your buildout::
 and then running ``bin/buildout``
 
 
+Versions
+--------
+
+- Version 3.x is for Plone 6+ only
+- Version 2.x is for Plone 4
+
+
 Contribute
 ----------
 
