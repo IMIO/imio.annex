@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 imio.annex
 ----------
@@ -9,8 +8,8 @@ Created by mpeeters
 
 from collective.iconifiedcategory import _ as ICMF
 from collective.iconifiedcategory.widget.widget import CategoryTitleFieldWidget
-from collective.z3cform.select2.widget.widget import SingleSelect2FieldWidget
 from imio.annex.quickupload import utils
+from plone.app.z3cform.widgets.select import Select2FieldWidget
 from plone.z3cform.layout import FormWrapper
 from z3c.form import field
 from z3c.form.form import Form
@@ -22,52 +21,52 @@ from zope.interface import Interface
 class IQuickUpload(Interface):
 
     title = schema.TextLine(
-        title=u'Title',
+        title="Title",
         required=True,
     )
 
     content_category = schema.Choice(
-        title=ICMF(u'Category'),
-        source='collective.iconifiedcategory.categories',
+        title=ICMF("Category"),
+        source="collective.iconifiedcategory.categories",
         required=True,
     )
 
     default_titles = schema.Choice(
-        title=ICMF(u'Default title'),
-        vocabulary='collective.iconifiedcategory.category_titles',
+        title=ICMF("Default title"),
+        vocabulary="collective.iconifiedcategory.category_titles",
         required=False,
     )
 
     description = schema.Text(
-        title=u'Description',
+        title="Description",
         required=False,
     )
 
 
 class QuickUploadForm(Form):
     fields = field.Fields(IQuickUpload)
-    fields['content_category'].widgetFactory = SingleSelect2FieldWidget
-    fields['default_titles'].widgetFactory = CategoryTitleFieldWidget
-    fields['default_titles'].mode = HIDDEN_MODE
+    fields["content_category"].widgetFactory = Select2FieldWidget
+    fields["default_titles"].widgetFactory = CategoryTitleFieldWidget
+    fields["default_titles"].mode = HIDDEN_MODE
     ignoreContext = True
 
     @property
     def typeupload(self):
-        return self.request.get('typeupload')
+        return self.request.get("typeupload")
 
     @property
     def is_iconified_categorized(self):
         return utils.is_iconified_categorized(self.typeupload)
 
     def update(self):
-        super(QuickUploadForm, self).update()
+        super().update()
         if self.is_iconified_categorized is False:
-            del self.widgets['content_category']
-            del self.widgets['default_titles']
+            del self.widgets["content_category"]
+            del self.widgets["default_titles"]
 
 
 class QuickUploadFormView(FormWrapper):
     form = QuickUploadForm
 
     def update(self):
-        super(QuickUploadFormView, self).update()
+        super().update()

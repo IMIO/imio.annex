@@ -2,10 +2,26 @@ Changelog
 =========
 
 
-2.30.1 (unreleased)
--------------------
+3.0.0 (unreleased)
+------------------
 
-- Nothing changed yet.
+- Added unit and robot tests for Plone 6.2.
+  [chris-adam, laulaz]
+- Use Plone 6 file icon for annex content type
+  [laulaz]
+- Ported the code to Python 3 and Plone 6.2. collective.documentviewer is optional:
+  without it, annexes have no preview. Its conversion queue patch targets documentviewer 6,
+  the annex batch actions import from plonemeeting.core, and the annex export uses PyPDF2 3.
+  [chris-adam, duchenean, laulaz]
+- Ported the quick upload and the orderable checkbox widget to Plone 6: select2 pattern,
+  CSRF token sent with the uploads, works without a session.
+  [chris-adam, duchenean, laulaz]
+- Added an uninstall profile, and replaced the Plone 4 CSS, JS and properties setup
+  with a Plone 6 registry bundle. The default profile version goes from 1002 to 2000.
+  [chris-adam, laulaz]
+- Moved the buildout and the GitHub Actions to Plone 6.2 and Python 3.11 to 3.13;
+  dropped Plone 4.3 and Python 2.7 support.
+  [chris-adam]
 
 
 2.30.0 (2026-12-04)

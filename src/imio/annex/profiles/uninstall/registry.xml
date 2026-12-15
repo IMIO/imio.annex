@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<registry>
+
+  <!-- Resource bundle -->
+  <records interface="plone.base.interfaces.IBundleRegistry"
+           prefix="plone.bundles/imio.annex.base"
+           remove="True" />
+
+  <!-- Icon -->
+  <record name="plone.icon.contenttype/annex" remove="True" />
+
+</registry>
